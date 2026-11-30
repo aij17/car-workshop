@@ -1,0 +1,472 @@
+@font-face {
+  font-family: "Amiri Quran";
+  src: url("../assets/fonts/AmiriQuran-Regular.ttf") format("truetype");
+  font-display: block;
+}
+
+:root {
+  --ink: #2D3142;
+  --bg1: #FFF6EA;
+  --bg2: #EAF5FF;
+  --car: #FFFFFF;
+  --accent: #3FB68B;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, var(--bg2) 0%, var(--bg1) 70%);
+  color: var(--ink);
+  font-family: -apple-system, "SF Arabic", "Geeza Pro", system-ui, sans-serif;
+  /* منع التحديد والتكبير والسحب للتحديث وقائمة النسخ */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+img, svg { -webkit-user-drag: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-t) + 16px) 16px calc(var(--safe-b) + 16px);
+}
+.screen.active { display: flex; animation: fadeIn .8s ease both; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- السيارة ---------- */
+.car { width: 100%; height: auto; display: block; overflow: visible; }
+.car .paint { fill: var(--car); transition: fill .9s ease; }
+.car .line { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.car .spin { transform-box: fill-box; transform-origin: center; }
+.driving .car .spin { animation: spin .7s linear infinite; }
+.car .eye-closed { display: none; }
+.sleeping .car .eye-open { display: none; }
+.sleeping .car .eye-closed { display: inline; }
+@keyframes spin { to { transform: rotate(-360deg); } }
+
+/* ---------- البداية ---------- */
+.title {
+  margin: 0 0 2vh;
+  font-size: clamp(40px, 7vmin, 76px);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.start-car { width: min(58vmin, 520px); margin-bottom: 4vh; }
+.start-btn {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 64px 26px 52px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: clamp(36px, 6vmin, 60px);
+  font-weight: 800;
+  box-shadow: 0 10px 0 #2E9170, 0 18px 30px rgba(45, 49, 66, .18);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.start-btn svg { width: 1.1em; height: 1.1em; transform: scaleX(-1); }
+.start-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #2E9170, 0 8px 16px rgba(45, 49, 66, .18); }
+
+/* ---------- اللعب ---------- */
+#game { justify-content: space-evenly; }
+
+.sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cloud {
+  position: absolute;
+  width: 22vmin; height: 7vmin;
+  background: #fff;
+  border-radius: 999px;
+  opacity: .9;
+}
+.cloud::before, .cloud::after {
+  content: ""; position: absolute; background: #fff; border-radius: 50%;
+}
+.cloud::before { width: 9vmin; height: 9vmin; top: -4.5vmin; right: 3.5vmin; }
+.cloud::after  { width: 6.5vmin; height: 6.5vmin; top: -3vmin; left: 4vmin; }
+.c1 { top: 9%;  right: 10%; }
+.c2 { top: 16%; left: 12%; transform: scale(.75); }
+.c3 { top: 5%;  left: 44%; transform: scale(.55); opacity: .7; }
+
+.car-area {
+  position: relative;
+  width: min(78vw, 92vmin, 720px);
+  padding: 4vmin 3vmin 0;
+  cursor: pointer;
+}
+.car-wrap { position: relative; z-index: 2; }
+.car-wrap.hop { animation: hop .95s cubic-bezier(.3, .7, .3, 1) both; }
+.car-wrap.nudge { animation: nudge .45s ease both; }
+@keyframes hop {
+  0%   { transform: translate(0, 0) rotate(0); }
+  25%  { transform: translate(-3%, -7%) rotate(-2deg); }
+  55%  { transform: translate(-4%, 0) rotate(0); }
+  75%  { transform: translate(-1%, -1.5%) rotate(-.5deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes nudge {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: rotate(-1.2deg); }
+  70% { transform: rotate(1deg); }
+}
+
+.road {
+  position: relative;
+  height: 3.2vmin;
+  margin-top: -2.6vmin;
+  border-radius: 999px;
+  background: #DDE3EA;
+  z-index: 1;
+}
+
+.ripple {
+  position: absolute;
+  width: 60vmin; height: 60vmin;
+  margin: -30vmin 0 0 -30vmin;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: ripple 1.1s ease-out both;
+}
+@keyframes ripple {
+  from { transform: scale(.05); opacity: .35; }
+  to   { transform: scale(1);   opacity: 0; }
+}
+
+.ayah-box {
+  min-height: 22vh;
+  width: min(94vw, 1000px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.ayah {
+  margin: 0;
+  padding: .1em .6em .25em;
+  font-family: "Amiri Quran", "Geeza Pro", serif;
+  font-size: clamp(38px, 7.2vmin, 82px);
+  line-height: 2.05;
+  text-align: center;
+  direction: rtl;
+  color: var(--ink);
+  border-bottom: 1.4vmin solid transparent;
+  border-radius: 24px;
+  opacity: 0;
+  transition: opacity .6s ease, border-color .9s ease;
+}
+.ayah.show { opacity: 1; }
+
+.dots {
+  display: flex;
+  gap: 2.4vmin;
+  direction: rtl;
+  z-index: 2;
+}
+.dots i {
+  width: 5.2vmin; height: 5.2vmin;
+  max-width: 44px; max-height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  border: .7vmin solid #D4DAE2;
+  transition: background .9s ease, border-color .9s ease, transform .5s ease;
+}
+.dots i.on { transform: scale(1.1); }
+
+/* ---------- موكب النهاية ---------- */
+.parade {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--bg2) 0%, var(--bg1) 70%);
+  z-index: 5;
+  overflow: hidden;
+  direction: ltr;
+}
+.parade.show { display: flex; animation: fadeIn .7s ease both; }
+.parade-train {
+  display: flex;
+  gap: 3vmin;
+  width: max-content;
+  position: relative;
+  z-index: 2;
+  will-change: transform;
+}
+.parade-train > div { width: min(36vmin, 320px); }
+.parade-train > div:nth-child(odd)  .car { animation: bob 1.6s ease-in-out infinite; }
+.parade-train > div:nth-child(even) .car { animation: bob 1.6s ease-in-out .8s infinite; }
+.parade-road { width: 100%; border-radius: 0; margin-top: -1.6vmin; }
+@keyframes bob { 50% { transform: translateY(-2.5%); } }
+
+/* ---------- النوم ---------- */
+#sleep {
+  background: linear-gradient(180deg, #2F3B66 0%, #56649E 100%);
+  color: #fff;
+  overflow: hidden;
+}
+.moon {
+  position: absolute;
+  top: 8%; left: 12%;
+  width: 16vmin; height: 16vmin;
+  border-radius: 50%;
+  box-shadow: -3.2vmin 1.6vmin 0 0 #FFE9A8;
+  transform: rotate(-20deg);
+}
+.stars i {
+  position: absolute;
+  width: 1.2vmin; height: 1.2vmin;
+  border-radius: 50%;
+  background: #FFF4CC;
+  opacity: .75;
+}
+.stars i:nth-child(1) { top: 12%; right: 15%; }
+.stars i:nth-child(2) { top: 22%; right: 36%; }
+.stars i:nth-child(3) { top: 8%;  right: 55%; }
+.stars i:nth-child(4) { top: 28%; left: 30%; }
+.stars i:nth-child(5) { top: 18%; right: 8%; }
+.stars i:nth-child(6) { top: 34%; right: 22%; }
+.stars i:nth-child(7) { top: 6%;  left: 36%; }
+.sleep-text {
+  margin: 0 0 5vh;
+  font-size: clamp(36px, 6.5vmin, 70px);
+  font-weight: 800;
+  text-align: center;
+}
+.sleep-cars {
+  display: flex;
+  gap: 3vmin;
+  direction: ltr;
+}
+.sleep-cars > div { width: min(24vmin, 220px); animation: breathe 4.5s ease-in-out infinite; transform-origin: bottom center; }
+.sleep-cars > div:nth-child(2) { animation-delay: 1.1s; }
+.sleep-cars > div:nth-child(3) { animation-delay: 2.2s; }
+.sleep-cars > div:nth-child(4) { animation-delay: 3.3s; }
+@keyframes breathe { 50% { transform: scale(1.025, .985); } }
+.zzz { position: absolute; top: 30%; left: 50%; font-size: 6vmin; font-weight: 800; opacity: .8; }
+.zzz span { position: absolute; animation: zzz 6s ease-in-out infinite; opacity: 0; }
+.zzz span:nth-child(2) { animation-delay: 2s; }
+.zzz span:nth-child(3) { animation-delay: 4s; }
+@keyframes zzz {
+  0%   { transform: translate(0, 0) scale(.6); opacity: 0; }
+  30%  { opacity: .8; }
+  100% { transform: translate(-6vmin, -12vmin) scale(1.2); opacity: 0; }
+}
+
+/* ---------- الزاوية المخفية ---------- */
+.corner {
+  position: fixed;
+  top: 0; left: 0;
+  width: 96px; height: 96px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.corner svg { width: 56px; height: 56px; opacity: 0; transition: opacity .4s ease; transform: rotate(-90deg); }
+.corner.holding svg { opacity: .55; }
+.corner circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 100.5;
+  stroke-dashoffset: 100.5;
+}
+.corner.holding circle { transition: stroke-dashoffset 2.4s linear; stroke-dashoffset: 0; }
+#sleep.active ~ .corner circle { stroke: #fff; }
+
+/* ---------- إعدادات الأم ---------- */
+.parent {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(45, 49, 66, .35);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-t) + 24px) 16px calc(var(--safe-b) + 24px);
+}
+.parent[hidden] { display: none; }
+.parent-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(45, 49, 66, .25);
+}
+.p-head h2 { margin: 0; font-size: 30px; }
+.p-status { margin: 6px 0 0; color: #5B6275; font-size: 17px; }
+.p-section { margin-top: 26px; }
+.p-section h3 { margin: 0 0 12px; font-size: 20px; color: #5B6275; }
+.p-note { margin: 10px 0 0; color: #5B6275; font-size: 17px; }
+.p-note.small { font-size: 15px; text-align: center; margin-top: 20px; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 10px; }
+.seg.column { flex-direction: column; }
+.seg button, .btn {
+  min-height: 56px;
+  padding: 10px 20px;
+  border-radius: 16px;
+  border: 2px solid #D4DAE2;
+  background: #F6F8FA;
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: #E6F6EF; border-color: var(--accent); color: #1E6E52; }
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  font-size: 19px;
+}
+.switch input { width: 30px; height: 30px; accent-color: var(--accent); }
+
+.preview { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.preview li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #F6F8FA;
+}
+.preview .sw { flex: none; width: 28px; height: 28px; border-radius: 50%; }
+.preview .tx { flex: 1; font-family: "Amiri Quran", serif; font-size: 26px; line-height: 1.9; }
+.preview button {
+  flex: none;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+.preview button.playing { background: #E5484D; }
+
+.p-actions { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 21px; min-height: 64px; }
+.btn[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .car-wrap.hop, .car-wrap.nudge, .sleep-cars > div, .zzz span, .parade-train > div .car { animation: none !important; }
+}
+
+/* ---------- التلوين الحر بالإصبع ---------- */
+#game { touch-action: none; }
+.paint-car { position: relative; width: 100%; aspect-ratio: 400 / 250; }
+.paint-car > svg, .paint-car > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.paint-car > .overlay { pointer-events: none; }
+.paint-car > canvas { transition: opacity 1.4s ease; }
+.paint-car > canvas.fading { opacity: 0; }
+.reps { display: flex; gap: 1.6vmin; min-height: 2.4vmin; z-index: 2; }
+.reps i { width: 2.2vmin; height: 2.2vmin; border-radius: 50%; background: #D4DAE2; transition: background .4s ease; }
+.ayah.paused { opacity: .55; }
+
+/* ---------- المشهد الكامل ---------- */
+#game { padding: 0; background: #DDF2D6; }
+#game::before { content: ""; position: absolute; inset: 0 0 45% 0; background: #E3F2FF; }
+.scene {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: min(100vw, calc(100vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+.scene > .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene > .overlay { pointer-events: none; }
+.scene > canvas { transition: opacity 1.4s ease; }
+.scene > canvas.fading { opacity: 0; }
+.hud-top {
+  position: absolute; top: calc(var(--safe-t) + 1.5vmin); left: 50%; transform: translateX(-50%);
+  width: min(70vw, 860px); display: flex; justify-content: center; pointer-events: none; z-index: 3;
+}
+.hud-top .ayah {
+  background: rgba(255, 255, 255, .82);
+  font-size: clamp(32px, 6vmin, 72px);
+  line-height: 1.9;
+  padding: 0 .7em .15em;
+  box-shadow: 0 6px 20px rgba(45, 49, 66, .08);
+}
+.hud-bottom {
+  position: absolute; bottom: calc(var(--safe-b) + 2.5vmin); left: 0; right: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; pointer-events: none; z-index: 3;
+}
+
+/* تفاعلات */
+.vehicle.touched .spin { animation: spin .7s linear 2; }
+.vehicle.touched .blink { animation: blink .5s ease 2; }
+@keyframes blink { 50% { transform: scaleY(.1); } }
+.sun .rays { transition: transform 1.4s ease; }
+.sun.touched .rays { transform: rotate(45deg); }
+.house .win { fill: #D6ECFA; transition: fill .8s ease; }
+.house.lit .win { fill: #FFE48A; }
+.tree.touched { animation: sway 1.2s ease; transform-origin: 605px 620px; }
+@keyframes sway { 30% { transform: rotate(-2deg); } 70% { transform: rotate(1.5deg); } }
+.cloud-drift { animation: drift linear infinite; }
+@keyframes drift { from { transform: translateX(-300px); } to { transform: translateX(1500px); } }
+.bird { animation: fly 40s linear infinite; animation-delay: -10s; }
+@keyframes fly {
+  0% { transform: translate(1300px, 160px); } 40% { transform: translate(-100px, 120px); }
+  100% { transform: translate(-100px, 120px); }
+}
+.balloon {
+  position: absolute; bottom: -18%;
+  width: 9%; aspect-ratio: 4 / 5; border-radius: 50% 50% 48% 48%;
+  background: var(--c); opacity: .9; pointer-events: none;
+  animation: rise 7.5s ease-in both;
+}
+.balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 70%; background: rgba(45,49,66,.35); }
+@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-140vh); } }
+.sprite { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.sprite > .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vehicle.driving .spin { animation: spin .7s linear infinite; }
+.house .door { transition: fill .6s ease; }
+.house.welcome .door { fill: #4A3423; }
+
+/* زر الإعدادات الظاهر + اسم السورة */
+.corner { width: 84px; height: 84px; top: calc(var(--safe-t) + 10px); left: 10px; }
+.corner .gear {
+  position: absolute; inset: 12px; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(255,255,255,.85); font-size: 30px;
+  box-shadow: 0 4px 12px rgba(45,49,66,.15);
+}
+.corner svg { position: absolute; width: 72px; height: 72px; }
+.corner.holding svg { opacity: .8; }
+.corner.holding circle { transition-duration: 1.85s; }
+.hud-top { flex-direction: column; align-items: center; gap: .6vmin; }
+.surah-name {
+  margin: 0; padding: .15em .9em; border-radius: 999px;
+  background: rgba(255,255,255,.85); color: #5B6275;
+  font-size: clamp(18px, 2.8vmin, 28px); font-weight: 700;
+}
+
+.hud-bottom { bottom: calc(var(--safe-b) + 1vmin); gap: 1vmin; }
+.dots i { width: 4.4vmin; height: 4.4vmin; }

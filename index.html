@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>ورشة السيارات</title>
+  <meta name="description" content="لعبة تلوين السيارات وحفظ القرآن للأطفال">
+  <meta name="theme-color" content="#FFF6EA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ورشة السيارات">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/AmiriQuran-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/style.css"><!--CSS-->
+</head>
+<body>
+  <!-- شاشة البداية: زر كبير يفك حجب الصوت في Safari -->
+  <section id="start" class="screen active" aria-label="البداية">
+    <h1 class="title">ورشة السيارات</h1>
+    <div class="start-car" data-car="#FFFFFF"></div>
+    <button id="startBtn" class="start-btn" type="button" aria-label="ابدأ">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 26 L76 50 L36 74 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>
+      <span>ابدأ</span>
+    </button>
+  </section>
+
+  <!-- شاشة اللعب -->
+  <section id="game" class="screen" aria-label="اللعب">
+    <div id="scene" class="scene"></div>
+    <div class="hud-top"><p id="surahName" class="surah-name"></p><p id="ayah" class="ayah" lang="ar"></p></div>
+    <div class="hud-bottom">
+      <div class="reps" id="reps" aria-hidden="true"></div>
+      <div id="dots" class="dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- شاشة النوم -->
+  <section id="sleep" class="screen" aria-label="وقت النوم">
+    <div class="moon" aria-hidden="true"></div>
+    <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="sleep-text">السيارات راحت تنام 😴</p>
+    <div id="sleepCars" class="sleep-cars"></div>
+    <div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>
+  </section>
+
+  <!-- إعدادات الأم (مخفية) -->
+  <section id="parent" class="parent" aria-label="إعدادات الأم" hidden>
+    <div class="parent-inner">
+      <header class="p-head">
+        <h2>إعدادات الأم</h2>
+        <p id="pStatus" class="p-status"></p>
+      </header>
+
+      <div class="p-section">
+        <h3>اختاري السورة</h3>
+        <div id="pSurah" class="seg"></div>
+      </div>
+
+      <div class="p-section">
+        <h3>مدة اللعب</h3>
+        <div id="pTimer" class="seg"></div>
+        <p id="pRemain" class="p-note"></p>
+      </div>
+
+      <div class="p-section">
+        <h3>الصوت</h3>
+        <label class="switch"><input id="pRecite" type="checkbox"><span>تلاوة الآيات</span></label>
+        
+      </div>
+
+      <div class="p-section">
+        <h3>تكرار كل آية</h3>
+        <div id="pReps" class="seg"></div>
+      </div>
+
+      <div class="p-section" id="pReciterBox">
+        <h3>القارئ</h3>
+        <div id="pReciter" class="seg column"></div>
+      </div>
+
+      <div class="p-section">
+        <h3>معاينة الآيات</h3>
+        <ol id="pPreview" class="preview"></ol>
+      </div>
+
+      <div class="p-actions">
+        <button id="pWake" class="btn primary" type="button">إيقاظ السيارات وبدء جلسة جديدة</button>
+        <button id="pClose" class="btn primary" type="button">رجوع للعب</button>
+        <button id="pRestart" class="btn" type="button">إعادة السورة من أولها</button>
+        <button id="pClear" class="btn" type="button">مسح ألوان السيارة</button>
+      </div>
+      <p class="p-note small">لفتح هذه الصفحة: اضغطي مطوّلاً ثانيتين على زر ⚙️ في الزاوية العلوية.</p>
+    </div>
+  </section>
+
+  <!-- الزاوية المخفية للضغط المطوّل -->
+  <div id="corner" class="corner" aria-label="إعدادات الأم: اضغطي مطولاً"><span class="gear">⚙️</span><svg viewBox="0 0 40 40"><circle id="cornerRing" cx="20" cy="20" r="16"/></svg></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
