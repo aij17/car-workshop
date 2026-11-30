@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>ورشة السيارات</title>
-  <meta name="description" content="لعبة تلوين السيارات وحفظ القرآن للأطفال">
+  <title>روضتي</title>
+  <meta name="description" content="روضتي: قرآن وألوان وحروف وأرقام وحيوانات للأطفال">
   <meta name="theme-color" content="#FFF6EA">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ورشة السيارات">
+  <meta name="apple-mobile-web-app-title" content="روضتي">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +20,7 @@
 <body>
   <!-- شاشة البداية: زر كبير يفك حجب الصوت في Safari -->
   <section id="start" class="screen active" aria-label="البداية">
-    <h1 class="title">ورشة السيارات</h1>
+    <h1 class="title">روضتي</h1>
     <div class="start-car" data-car="#FFFFFF"></div>
     <button id="startBtn" class="start-btn" type="button" aria-label="ابدأ">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 26 L76 50 L36 74 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>
@@ -37,6 +37,7 @@
       <button class="card" data-mode="paint" type="button"><svg viewBox="0 0 200 140" id="ic-paint"></svg><span>لوّن الأشكال</span></button>
       <button class="card" data-learn="colors" type="button"><b class="emo">🔴🟡🔵</b><span>الألوان</span></button>
       <button class="card" data-learn="animals" type="button"><b class="emo">🦁🐪</b><span>الحيوانات</span></button>
+      <button class="card" data-learn="vehicles" type="button"><b class="emo" id="ic-vehicles"></b><span>المركبات</span></button>
       <button class="card" data-learn="sky" type="button"><b class="emo">☀️🌙⭐</b><span>السماء</span></button>
       <button class="card" data-learn="letters" type="button"><b class="emo letters">أ ب ت</b><span>الحروف</span></button>
       <button class="card" data-learn="numbers" type="button"><b class="emo letters">١ ٢ ٣</b><span>الأرقام</span></button>

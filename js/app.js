@@ -824,103 +824,345 @@
     <path d="${SHAPE.circle}" transform="translate(55 40) scale(.3)" fill="#E5484D" stroke="#2D3142" stroke-width="10"/>
     <path d="${SHAPE.square}" transform="translate(100 36) scale(.3)" fill="#3E8EF7" stroke="#2D3142" stroke-width="10"/>
     <path d="${SHAPE.triangle}" transform="translate(147 42) scale(.3)" fill="#F5C518" stroke="#2D3142" stroke-width="10"/>`;
+  // أيقونة المركبات تُرسم بعد تعريف الرسومات
   $("#ic-paint").innerHTML = `<path d="${SHAPE.star}" transform="translate(60 70) scale(.55)" fill="#3FB68B" stroke="#2D3142" stroke-width="7"/>
     <path d="${SHAPE.heart}" transform="translate(145 74) scale(.5)" fill="#fff" stroke="#2D3142" stroke-width="7"/>
     <path d="M128 64 Q150 70 170 62" stroke="#EE7AB0" stroke-width="16" stroke-linecap="round" fill="none"/>`;
 
   /* ================= التعلّم: ألوان، حيوانات، حروف، أرقام =================
      الاسم يُنطق بصوت الآيباد العربي المدمج (يعمل بدون إنترنت). */
-  const LEARN = {
-    colors: { title: "الألوان", items: [
-      ["أحمر", "#E5484D"], ["أزرق", "#3E8EF7"], ["أصفر", "#F5C518"], ["أسود", "#22252C"], ["أخضر", "#3FB68B"],
-      ["أبيض", "#FFFFFF"], ["برتقالي", "#F08C3A"], ["بنفسجي", "#9B6BDF"], ["وردي", "#EE7AB0"], ["بني", "#9A6B45"]] },
-    animals: { title: "الحيوانات", items: [
-      ["جمل", "🐪"], ["صقر", "🦅"], ["حصان", "🐴"], ["خروف", "🐑"], ["ماعز", "🐐"], ["غزال", "🦌"],
-      ["ضب", "🦎"], ["ذيب", "🐺"], ["ثعلب", "🦊"], ["أسد", "🦁"], ["زرافة", "🦒"], ["قطة", "🐱"],
-      ["كلب", "🐶"], ["حمامة", "🕊️"], ["دجاجة", "🐔"], ["ديك", "🐓"], ["أرنب", "🐰"], ["بقرة", "🐄"]] },
-    letters: { title: "الحروف", items: [
-      ["أ", "ألِف", "أسد", "🦁"], ["ب", "باء", "بطة", "🦆"], ["ت", "تاء", "تفاحة", "🍎"], ["ث", "ثاء", "ثعلب", "🦊"],
-      ["ج", "جيم", "جمل", "🐪"], ["ح", "حاء", "حصان", "🐴"], ["خ", "خاء", "خروف", "🐑"], ["د", "دال", "دجاجة", "🐔"],
-      ["ذ", "ذال", "ذيب", "🐺"], ["ر", "راء", "رمّانة", "🍑"], ["ز", "زاي", "زرافة", "🦒"], ["س", "سين", "سمكة", "🐟"],
-      ["ش", "شين", "شمس", "☀️"], ["ص", "صاد", "صقر", "🦅"], ["ض", "ضاد", "ضفدع", "🐸"], ["ط", "طاء", "طائرة", "✈️"],
-      ["ظ", "ظاء", "ظرف", "✉️"], ["ع", "عين", "عنب", "🍇"], ["غ", "غين", "غيمة", "☁️"], ["ف", "فاء", "فيل", "🐘"],
-      ["ق", "قاف", "قطة", "🐱"], ["ك", "كاف", "كلب", "🐶"], ["ل", "لام", "ليمون", "🍋"], ["م", "ميم", "موز", "🍌"],
-      ["ن", "نون", "نحلة", "🐝"], ["هـ", "هاء", "هدية", "🎁"], ["و", "واو", "وردة", "🌹"], ["ي", "ياء", "يد", "✋"]] },
-    sky: { title: "السماء والطبيعة", items: [
-      ["شمس", "☀️"], ["قمر", "🌙"], ["نجمة", "⭐"], ["نجوم", "✨"], ["غيمة", "☁️"], ["مطر", "🌧️"],
-      ["قوس قزح", "🌈"], ["برق", "⚡"], ["نخلة", "🌴"], ["شجرة", "🌳"], ["وردة", "🌸"], ["بحر", "🌊"],
-      ["جبل", "⛰️"], ["صحراء", "🏜️"], ["ثلج", "❄️"], ["الأرض", "🌍"]] },
-    numbers: { title: "الأرقام", items: [
-      [1, "واحد", "⭐"], [2, "اثنان", "🍎"], [3, "ثلاثة", "🚗"], [4, "أربعة", "🐟"], [5, "خمسة", "🌹"],
-      [6, "ستة", "🎈"], [7, "سبعة", "🐥"], [8, "ثمانية", "🍓"], [9, "تسعة", "⚽"], [10, "عشرة", "🌟"]] },
-  };
+  /* ---------------- رسومات كرتونية (SVG مرسومة يدوياً، 200×200) ---------------- */
+  const O = 'stroke="#2D3142" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const eyes = (x1, x2, y, r = 7) => `<circle cx="${x1}" cy="${y}" r="${r}" fill="#2D3142"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#2D3142"/>
+    <circle cx="${x1 + 2}" cy="${y - 3}" r="${r / 3}" fill="#fff"/><circle cx="${x2 + 2}" cy="${y - 3}" r="${r / 3}" fill="#fff"/>`;
+  const eye1 = (x, y, r = 6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2D3142"/><circle cx="${x + 2}" cy="${y - 2}" r="${r / 3}" fill="#fff"/>`;
+  const smileP = (x, y, w = 14) => `<path d="M${x - w} ${y} Q${x} ${y + w * .9} ${x + w} ${y}" fill="none" ${O}/>`;
+  const cheeks = (x1, x2, y) => `<ellipse cx="${x1}" cy="${y}" rx="8" ry="5" fill="#FF9FB2" opacity=".7"/><ellipse cx="${x2}" cy="${y}" rx="8" ry="5" fill="#FF9FB2" opacity=".7"/>`;
+  const legs = (xs, y1, y2, c, w = 14) => xs.map((x) => `<rect x="${x - w / 2}" y="${y1}" width="${w}" height="${y2 - y1}" rx="${w / 2}" fill="${c}" ${O}/>`).join("");
 
-  const speech = (() => {
-    let voice = null;
-    const pick = () => {
-      const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-      voice = vs.find((v) => /^ar[-_]SA/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null;
-    };
-    if (window.speechSynthesis) { pick(); speechSynthesis.addEventListener?.("voiceschanged", pick); }
-    return (text) => {
-      if (!window.speechSynthesis) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ar-SA"; if (voice) u.voice = voice;
-      u.rate = 0.8; u.pitch = 1.1;
-      speechSynthesis.speak(u);
-    };
-  })();
+  const wheelS = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2D3142"/><circle cx="${x}" cy="${y}" r="${r * .45}" fill="#C9CED6"/>`;
+  const ART = {
+    /* ===== الحيوانات ===== */
+    "جمل": `${legs([62, 82, 128, 148], 128, 188, "#C98F52", 13)}
+      <path d="M40 140 Q42 112 70 110 Q80 66 104 98 Q122 62 142 100 Q170 104 168 140 Z" fill="#D9A462" ${O}/>
+      <path d="M56 118 Q44 90 46 62 L66 60 Q66 92 74 112 Z" fill="#D9A462" ${O}/>
+      <ellipse cx="44" cy="56" rx="26" ry="16" fill="#D9A462" ${O}/>
+      <path d="M58 44 L62 34 L68 46" fill="#D9A462" ${O}/>${eye1(40, 52)}
+      <path d="M20 62 Q26 66 32 62" fill="none" ${O}/>`,
+    "صقر": `<rect x="30" y="168" width="140" height="12" rx="6" fill="#8B5A2B" ${O}/>
+      <path d="M70 168 Q56 118 82 82 Q100 60 124 80 Q146 112 134 168 Z" fill="#9C6B3E" ${O}/>
+      <path d="M102 104 Q140 112 144 160 Q118 150 106 128 Z" fill="#6E4524" ${O}/>
+      <path d="M84 120 Q96 150 104 160 Q90 160 80 140 Z" fill="#E9D3B4" ${O}/>
+      <circle cx="104" cy="70" r="30" fill="#9C6B3E" ${O}/>
+      <path d="M86 74 Q76 80 80 92 Q86 84 96 84 Z" fill="#F5C518" ${O}/>
+      ${eye1(98, 64, 7)}<path d="M94 52 L112 58" ${O}/>
+      ${legs([94, 114], 160, 172, "#F5C518", 9)}`,
+    "حصان": `${legs([70, 90, 132, 152], 122, 186, "#8E5426", 14)}
+      <ellipse cx="112" cy="118" rx="56" ry="32" fill="#A8652F" ${O}/>
+      <path d="M164 106 Q190 116 182 150 Q174 128 160 124 Z" fill="#4A2A14" ${O}/>
+      <path d="M74 104 Q58 70 60 46 L86 50 Q84 80 98 100 Z" fill="#A8652F" ${O}/>
+      <path d="M38 46 Q40 28 62 26 Q80 26 82 44 Q84 60 66 64 L40 64 Q30 60 38 46 Z" fill="#A8652F" ${O}/>
+      <path d="M64 24 L70 10 L76 26" fill="#A8652F" ${O}/>
+      <path d="M78 26 Q96 40 92 74 Q100 60 98 40 Z" fill="#4A2A14" ${O}/>
+      ${eye1(58, 40)}<circle cx="40" cy="56" r="3" fill="#2D3142"/>`,
+    "خروف": `${legs([72, 92, 118, 138], 136, 186, "#3B3B42", 12)}
+      <path d="M50 120 a22 22 0 0 1 30 -32 a24 24 0 0 1 42 -6 a22 22 0 0 1 36 24 a22 22 0 0 1 -10 40 a22 22 0 0 1 -36 8 a22 22 0 0 1 -40 -4 a22 22 0 0 1 -22 -30 Z" fill="#FFFFFF" ${O}/>
+      <ellipse cx="52" cy="96" rx="24" ry="28" fill="#3B3B42" ${O}/>
+      <ellipse cx="28" cy="84" rx="12" ry="7" fill="#3B3B42" ${O} transform="rotate(-20 28 84)"/>
+      <ellipse cx="76" cy="84" rx="12" ry="7" fill="#3B3B42" ${O} transform="rotate(20 76 84)"/>
+      <circle cx="44" cy="92" r="5" fill="#fff"/><circle cx="60" cy="92" r="5" fill="#fff"/>
+      <circle cx="44" cy="93" r="2.5" fill="#2D3142"/><circle cx="60" cy="93" r="2.5" fill="#2D3142"/>
+      <path d="M40 72 a8 8 0 0 1 12 -6 a8 8 0 0 1 12 6" fill="#fff" ${O}/>`,
+    "ماعز": `${legs([72, 92, 126, 146], 128, 186, "#8C7358", 12)}
+      <ellipse cx="112" cy="122" rx="52" ry="30" fill="#CDB594" ${O}/>
+      <path d="M160 108 L176 96 L170 116 Z" fill="#CDB594" ${O}/>
+      <path d="M58 52 Q40 20 66 18 Q52 32 66 50 Z" fill="#8C7358" ${O}/>
+      <path d="M84 52 Q90 20 112 30 Q94 34 92 54 Z" fill="#8C7358" ${O}/>
+      <ellipse cx="70" cy="78" rx="28" ry="32" fill="#CDB594" ${O}/>
+      <ellipse cx="38" cy="64" rx="14" ry="7" fill="#CDB594" ${O} transform="rotate(20 38 64)"/>
+      <ellipse cx="102" cy="64" rx="14" ry="7" fill="#CDB594" ${O} transform="rotate(-20 102 64)"/>
+      ${eyes(60, 80, 72, 5)}<ellipse cx="70" cy="96" rx="9" ry="6" fill="#F2A9B8" ${O}/>
+      <path d="M62 106 Q70 134 78 106 Z" fill="#8C7358" ${O}/>`,
+    "غزال": `${legs([78, 94, 132, 148], 118, 186, "#B97A3E", 10)}
+      <ellipse cx="114" cy="112" rx="46" ry="26" fill="#D49553" ${O}/>
+      <ellipse cx="118" cy="120" rx="30" ry="12" fill="#F3E2C7"/>
+      <path d="M78 100 Q66 74 70 54 L90 56 Q88 80 96 96 Z" fill="#D49553" ${O}/>
+      <ellipse cx="74" cy="48" rx="22" ry="17" fill="#D49553" ${O}/>
+      <path d="M70 32 Q62 8 74 4 M84 32 Q88 10 100 8" fill="none" stroke="#5A3A1C" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="96" cy="36" rx="10" ry="6" fill="#D49553" ${O}/>${eye1(70, 44)}<circle cx="56" cy="54" r="3" fill="#2D3142"/>`,
+    "ضب": `<path d="M150 120 Q196 126 190 166 Q176 140 148 140 Z" fill="#B8A06A" ${O}/>
+      <ellipse cx="106" cy="126" rx="56" ry="26" fill="#C9B07A" ${O}/>
+      ${[80, 100, 120, 140].map((x) => `<circle cx="${x}" cy="118" r="4" fill="#9A824C"/>`).join("")}
+      <path d="M70 140 L54 166 M142 142 L156 166 M76 108 L58 88 M138 106 L152 86" stroke="#2D3142" stroke-width="12" stroke-linecap="round"/>
+      <path d="M70 140 L54 166 M142 142 L156 166 M76 108 L58 88 M138 106 L152 86" stroke="#C9B07A" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="48" cy="120" rx="30" ry="20" fill="#C9B07A" ${O}/>${eye1(42, 112)}${smileP(34, 126, 8)}`,
+    "ذيب": `<ellipse cx="100" cy="150" rx="44" ry="36" fill="#8A8F9A" ${O}/>
+      <ellipse cx="100" cy="158" rx="24" ry="22" fill="#E6E8EC"/>
+      <path d="M58 60 L62 14 L92 46 Z" fill="#8A8F9A" ${O}/><path d="M142 60 L138 14 L108 46 Z" fill="#8A8F9A" ${O}/>
+      <path d="M66 46 L66 26 L82 44 Z M134 46 L134 26 L118 44 Z" fill="#F2B8C2"/>
+      <path d="M52 84 Q50 40 100 38 Q150 40 148 84 Q144 112 100 124 Q56 112 52 84 Z" fill="#8A8F9A" ${O}/>
+      <path d="M76 98 Q100 86 124 98 Q118 122 100 124 Q82 122 76 98 Z" fill="#E6E8EC"/>
+      ${eyes(82, 118, 78, 6)}<ellipse cx="100" cy="100" rx="10" ry="7" fill="#2D3142"/>${smileP(100, 110, 8)}`,
+    "ثعلب": `<path d="M128 150 Q192 150 186 96 Q176 124 140 128 Z" fill="#F08C3A" ${O}/><path d="M176 112 Q186 100 186 96 Q178 104 170 114 Z" fill="#fff"/>
+      <ellipse cx="100" cy="150" rx="40" ry="34" fill="#F08C3A" ${O}/><ellipse cx="100" cy="158" rx="20" ry="20" fill="#FFF3E6"/>
+      <path d="M54 66 L56 14 L92 46 Z" fill="#F08C3A" ${O}/><path d="M146 66 L144 14 L108 46 Z" fill="#F08C3A" ${O}/>
+      <path d="M62 50 L62 28 L80 46 Z M138 50 L138 28 L120 46 Z" fill="#2D3142"/>
+      <path d="M46 76 Q52 38 100 38 Q148 38 154 76 Q140 110 100 124 Q60 110 46 76 Z" fill="#F08C3A" ${O}/>
+      <path d="M46 76 Q72 84 100 124 Q60 110 46 76 Z M154 76 Q128 84 100 124 Q140 110 154 76 Z" fill="#FFF3E6"/>
+      ${eyes(80, 120, 76, 6)}<circle cx="100" cy="112" r="7" fill="#2D3142"/>`,
+    "أسد": `<path d="M100 18 L116 34 L138 26 L142 50 L166 56 L156 78 L174 96 L154 110 L160 134 L136 134 L128 156 L108 144 L92 158 L80 138 L56 140 L60 116 L36 104 L52 86 L38 64 L62 58 L66 34 L88 38 Z" fill="#C8742E" ${O}/>
+      <circle cx="100" cy="90" r="44" fill="#F4C25A" ${O}/>
+      <circle cx="66" cy="56" r="11" fill="#F4C25A" ${O}/><circle cx="134" cy="56" r="11" fill="#F4C25A" ${O}/>
+      <ellipse cx="100" cy="108" rx="22" ry="16" fill="#FFF0C9"/>
+      ${eyes(84, 116, 84, 6)}<path d="M92 98 H108 L100 108 Z" fill="#7A4A2A" ${O}/>${smileP(100, 114, 9)}${cheeks(70, 130, 102)}
+      <ellipse cx="100" cy="172" rx="40" ry="18" fill="#F4C25A" ${O}/>`,
+    "زرافة": `${legs([92, 110, 140, 158], 140, 192, "#F4C542", 11)}
+      <ellipse cx="128" cy="134" rx="46" ry="24" fill="#F4C542" ${O}/>
+      <path d="M90 128 L66 46 L90 40 L112 120 Z" fill="#F4C542" ${O}/>
+      <ellipse cx="68" cy="40" rx="28" ry="18" fill="#F4C542" ${O}/>
+      <path d="M64 24 V8 M80 24 V8" stroke="#2D3142" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="8" r="5" fill="#A0632E" ${O}/><circle cx="80" cy="8" r="5" fill="#A0632E" ${O}/>
+      <ellipse cx="96" cy="28" rx="10" ry="5" fill="#F4C542" ${O}/>
+      ${[[78, 70], [86, 96], [96, 114], [114, 126], [140, 124], [156, 140], [124, 146]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#B7742F"/>`).join("")}
+      ${eye1(64, 36)}<circle cx="44" cy="44" r="2.5" fill="#2D3142"/>${smileP(50, 48, 6)}`,
+    "قطة": `<path d="M136 164 Q190 160 176 112" fill="none" stroke="#2D3142" stroke-width="18" stroke-linecap="round"/><path d="M136 164 Q190 160 176 112" fill="none" stroke="#F5A65B" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="100" cy="148" rx="44" ry="38" fill="#F5A65B" ${O}/><ellipse cx="100" cy="156" rx="22" ry="20" fill="#FFE7CC"/>
+      <path d="M60 66 L64 20 L94 48 Z" fill="#F5A65B" ${O}/><path d="M140 66 L136 20 L106 48 Z" fill="#F5A65B" ${O}/>
+      <path d="M68 52 L69 32 L84 47 Z M132 52 L131 32 L116 47 Z" fill="#FFB3C1"/>
+      <circle cx="100" cy="84" r="44" fill="#F5A65B" ${O}/>
+      <path d="M86 46 L90 60 M100 42 V58 M114 46 L110 60" stroke="#D97F2E" stroke-width="5" stroke-linecap="round"/>
+      ${eyes(84, 116, 82, 7)}<path d="M94 98 H106 L100 105 Z" fill="#FF8FA3" ${O}/>${smileP(100, 108, 8)}${cheeks(70, 130, 100)}
+      <path d="M58 96 H38 M58 104 L40 110 M142 96 H162 M142 104 L160 110" stroke="#2D3142" stroke-width="3" stroke-linecap="round"/>`,
+    "كلب": `<ellipse cx="100" cy="150" rx="44" ry="36" fill="#D9A46A" ${O}/><ellipse cx="116" cy="144" rx="14" ry="12" fill="#8B5A2B"/>
+      <circle cx="100" cy="84" r="46" fill="#D9A46A" ${O}/>
+      <ellipse cx="54" cy="84" rx="16" ry="32" fill="#8B5A2B" ${O} transform="rotate(16 54 84)"/>
+      <ellipse cx="146" cy="84" rx="16" ry="32" fill="#8B5A2B" ${O} transform="rotate(-16 146 84)"/>
+      <ellipse cx="100" cy="104" rx="26" ry="20" fill="#FFF3E0" ${O}/>
+      ${eyes(82, 118, 78, 7)}<ellipse cx="100" cy="96" rx="10" ry="7" fill="#2D3142"/>
+      <path d="M94 112 Q100 128 106 112 Z" fill="#FF8FA3" ${O}/>`,
+    "حمامة": `<path d="M150 110 L192 96 L186 128 Z" fill="#A7AFBF" ${O}/>
+      <ellipse cx="110" cy="120" rx="52" ry="38" fill="#C5CCD8" ${O}/>
+      <path d="M96 106 Q140 92 168 118 Q138 140 100 130 Z" fill="#A7AFBF" ${O}/>
+      <circle cx="66" cy="74" r="28" fill="#C5CCD8" ${O}/>
+      <path d="M48 92 Q66 104 86 94 Q80 108 64 108 Z" fill="#59B48C"/>
+      <path d="M40 70 L24 76 L40 80 Z" fill="#E8A13A" ${O}/>${eye1(58, 68)}
+      ${legs([98, 120], 152, 176, "#E57373", 8)}`,
+    "دجاجة": `<path d="M150 108 Q186 86 176 128 Q168 140 150 136 Z" fill="#F7F3EA" ${O}/>
+      <ellipse cx="108" cy="124" rx="54" ry="44" fill="#F7F3EA" ${O}/>
+      <path d="M104 114 Q140 108 150 132 Q124 146 104 134 Z" fill="#E7DCC6" ${O}/>
+      <circle cx="70" cy="76" r="30" fill="#F7F3EA" ${O}/>
+      <path d="M54 50 Q58 34 66 46 Q72 32 78 46 Q86 36 86 52 Z" fill="#E5484D" ${O}/>
+      <path d="M42 76 L24 82 L42 88 Z" fill="#F5C518" ${O}/><path d="M46 92 Q44 108 54 102 Z" fill="#E5484D" ${O}/>
+      ${eye1(62, 72)}${legs([92, 118], 162, 188, "#F5A623", 8)}`,
+    "ديك": `<path d="M146 104 Q166 40 196 70 Q170 76 164 112 Z" fill="#3FB68B" ${O}/>
+      <path d="M150 112 Q186 64 196 108 Q172 104 160 128 Z" fill="#E5484D" ${O}/>
+      <path d="M150 120 Q190 112 184 148 Q166 132 150 140 Z" fill="#F08C3A" ${O}/>
+      <ellipse cx="106" cy="124" rx="52" ry="42" fill="#C0452B" ${O}/>
+      <path d="M100 112 Q140 106 150 132 Q124 146 100 134 Z" fill="#7A2A18" ${O}/>
+      <path d="M62 104 Q70 64 72 60 Q90 90 84 112 Z" fill="#F5A623" ${O}/>
+      <circle cx="68" cy="68" r="28" fill="#C0452B" ${O}/>
+      <path d="M46 46 Q48 22 60 38 Q64 16 74 36 Q82 18 88 40 Q92 46 84 48 Z" fill="#E5484D" ${O}/>
+      <path d="M40 68 L22 74 L40 80 Z" fill="#F5C518" ${O}/><path d="M44 84 Q40 104 54 96 Z" fill="#E5484D" ${O}/>
+      ${eye1(60, 64)}${legs([90, 116], 160, 188, "#F5A623", 8)}`,
+    "أرنب": `<ellipse cx="100" cy="150" rx="40" ry="36" fill="#F1EEF2" ${O}/>
+      <ellipse cx="78" cy="40" rx="14" ry="38" fill="#F1EEF2" ${O}/><ellipse cx="122" cy="40" rx="14" ry="38" fill="#F1EEF2" ${O}/>
+      <ellipse cx="78" cy="42" rx="6" ry="26" fill="#FFB3C1"/><ellipse cx="122" cy="42" rx="6" ry="26" fill="#FFB3C1"/>
+      <circle cx="100" cy="96" r="40" fill="#F1EEF2" ${O}/>
+      ${eyes(84, 116, 92, 7)}<ellipse cx="100" cy="106" rx="6" ry="4" fill="#FF8FA3"/>${smileP(100, 112, 7)}${cheeks(72, 128, 110)}`,
+    "بقرة": `${legs([62, 82, 128, 148], 132, 188, "#F7F7F7", 14)}
+      <ellipse cx="108" cy="122" rx="62" ry="34" fill="#F7F7F7" ${O}/>
+      <path d="M120 96 Q140 90 146 108 Q136 124 118 118 Z M76 124 Q96 118 98 136 Q84 148 72 138 Z" fill="#2D3142"/>
+      <ellipse cx="58" cy="78" rx="34" ry="30" fill="#F7F7F7" ${O}/>
+      <path d="M34 56 Q26 36 40 40 M82 56 Q90 36 76 40" fill="none" stroke="#C9A36B" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="58" cy="96" rx="26" ry="16" fill="#FFB3C1" ${O}/><circle cx="50" cy="96" r="3" fill="#2D3142"/><circle cx="66" cy="96" r="3" fill="#2D3142"/>
+      ${eyes(46, 70, 72, 5)}`,
+
+
+    /* ===== المركبات ===== */
+    "الدفاع المدني": `<path d="M16 150 V96 Q16 84 28 84 H62 L72 62 H112 V150 Z" fill="#E5484D" ${O}/>
+      <rect x="108" y="72" width="80" height="78" rx="8" fill="#E5484D" ${O}/>
+      <path d="M78 70 H104 V96 H70 Z" fill="#CFE8F7" ${O}/>
+      <path d="M112 62 L186 50 M112 70 L186 58" stroke="#B8BEC8" stroke-width="7" stroke-linecap="round"/>
+      ${[122, 140, 158, 176].map((x) => `<path d="M${x} 52 V66" stroke="#B8BEC8" stroke-width="4"/>`).join("")}
+      <rect x="16" y="118" width="172" height="12" fill="#F5C518"/>
+      <rect x="76" y="50" width="26" height="12" rx="4" fill="#3E8EF7" ${O}/>
+      <rect x="122" y="92" width="54" height="20" rx="4" fill="#B53A3E" ${O}/>
+      ${wheelS(52, 154)}${wheelS(150, 154)}`,
+    "إسعاف": `<path d="M14 150 V100 Q14 86 28 84 L52 60 H184 V150 Z" fill="#FFFFFF" ${O}/>
+      <path d="M58 68 H84 V96 H34 Z" fill="#CFE8F7" ${O}/>
+      <rect x="14" y="112" width="170" height="12" fill="#E5484D"/>
+      <path d="M134 74 A20 20 0 1 0 134 108 A15 15 0 1 1 134 74 Z" fill="#E5484D"/>
+      <rect x="86" y="46" width="30" height="14" rx="4" fill="#E5484D" ${O}/>
+      ${wheelS(50, 154)}${wheelS(150, 154)}`,
+    "شرطة": `<path d="M14 146 Q12 120 34 114 L62 108 Q80 76 104 74 H140 Q164 76 176 108 L186 112 Q192 118 190 132 V146 Z" fill="#FFFFFF" ${O}/>
+      <path d="M72 108 Q86 86 104 84 H118 V108 Z M128 84 H138 Q156 86 166 108 H128 Z" fill="#CFE8F7" ${O}/>
+      <rect x="14" y="120" width="176" height="12" fill="#1F8A5B"/>
+      <rect x="96" y="60" width="18" height="12" rx="3" fill="#3E8EF7" ${O}/><rect x="114" y="60" width="18" height="12" rx="3" fill="#E5484D" ${O}/>
+      ${wheelS(52, 150)}${wheelS(152, 150)}`,
+    "شيول": `<path d="M60 150 V90 H110 L122 60 H156 V150 Z" fill="#F5C518" ${O}/>
+      <path d="M126 68 H150 V96 H118 Z" fill="#CFE8F7" ${O}/>
+      <path d="M60 104 L28 116" stroke="#2D3142" stroke-width="16" stroke-linecap="round"/><path d="M60 104 L28 116" stroke="#F5C518" stroke-width="9" stroke-linecap="round"/>
+      <path d="M6 108 H40 L36 150 H12 Z" fill="#9AA3AE" ${O}/>
+      <rect x="150" y="80" width="30" height="40" rx="6" fill="#F5C518" ${O}/>
+      ${wheelS(82, 152, 22)}${wheelS(146, 152, 24)}`,
+    "تريلر": `<rect x="70" y="58" width="124" height="80" rx="6" fill="#3E8EF7" ${O}/>
+      <path d="M8 146 V96 Q8 84 20 84 L30 60 H64 V146 Z" fill="#E5484D" ${O}/>
+      <path d="M34 66 H58 V92 H22 Z" fill="#CFE8F7" ${O}/>
+      <rect x="64" y="134" width="130" height="10" fill="#555B66"/>
+      ${wheelS(30, 152, 13)}${wheelS(110, 152, 13)}${wheelS(140, 152, 13)}${wheelS(172, 152, 13)}`,
+    "سيارة صغيرة": `<path d="M30 146 Q24 120 50 114 Q66 72 104 70 Q146 72 160 114 Q182 118 176 146 Z" fill="#9B6BDF" ${O}/>
+      <path d="M68 112 Q80 86 102 84 V112 Z M112 84 Q134 86 146 112 H112 Z" fill="#CFE8F7" ${O}/>
+      <circle cx="38" cy="126" r="7" fill="#FFF3B0" ${O}/>
+      ${wheelS(62, 148, 17)}${wheelS(146, 148, 17)}`,
+    "جيب": `<path d="M18 146 V100 Q18 90 30 90 H58 L74 58 H160 Q172 58 172 72 V146 Z" fill="#3FB68B" ${O}/>
+      <path d="M80 66 H112 V96 H66 Z M122 66 H160 V96 H122 Z" fill="#CFE8F7" ${O}/>
+      <rect x="170" y="96" width="18" height="40" rx="8" fill="#2D3142"/>
+      <path d="M74 50 H160" stroke="#2D3142" stroke-width="5" stroke-linecap="round"/>
+      ${wheelS(54, 150, 22)}${wheelS(144, 150, 22)}`,
+    "سيكل": `${["M50 140 A30 30 0 1 0 50.1 140 Z", "M150 140 A30 30 0 1 0 150.1 140 Z"].map(() => "").join("")}
+      <circle cx="50" cy="140" r="32" fill="none" stroke="#2D3142" stroke-width="7"/><circle cx="150" cy="140" r="32" fill="none" stroke="#2D3142" stroke-width="7"/>
+      <path d="M50 140 L88 140 L120 88 L72 88 Z M88 140 L120 88 L150 140 M72 88 L66 72 M56 72 H78 M120 88 L114 66 H128" fill="none" stroke="#E5484D" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="88" cy="140" r="7" fill="#2D3142"/>`,
+    "دباب": `${wheelS(46, 146, 26)}${wheelS(154, 146, 26)}
+      <path d="M46 146 L76 104 H130 L154 146" fill="none" stroke="#2D3142" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M70 108 Q86 82 116 86 L140 100 Q132 116 110 118 H74 Z" fill="#F08C3A" ${O}/>
+      <path d="M86 86 Q100 72 120 80" fill="#2D3142" stroke="#2D3142" stroke-width="10" stroke-linecap="round"/>
+      <path d="M140 100 L156 78 H170" fill="none" stroke="#2D3142" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="172" cy="96" r="7" fill="#FFF3B0" ${O}/>`,
+    /* ===== السماء والطبيعة ===== */
+    "شمس": `${Array.from({ length: 12 }, (_, i) => `<path d="M100 14 L108 34 H92 Z" fill="#F5B83D" transform="rotate(${i * 30} 100 100)"/>`).join("")}
+      <circle cx="100" cy="100" r="56" fill="#FFD23F" ${O}/>${eyes(82, 118, 92, 7)}${smileP(100, 114, 16)}${cheeks(70, 130, 112)}`,
+    "قمر": `<path d="M140 32 A72 72 0 1 0 140 168 A80 80 0 0 1 140 32 Z" fill="#FFE07A" ${O}/>
+      <path d="M78 96 Q84 90 90 96" fill="none" ${O}/>${smileP(84, 116, 9)}<ellipse cx="72" cy="108" rx="7" ry="4" fill="#FF9FB2" opacity=".7"/>
+      <path d="M160 46 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z" fill="#FFE07A" ${O}/>`,
+    "نجمة": `<path d="${starPath(84, 38)}" transform="translate(100 106)" fill="#FFD23F" ${O}/>${eyes(86, 114, 104, 6)}${smileP(100, 120, 9)}${cheeks(76, 124, 118)}`,
+    "نجوم": `<rect x="10" y="10" width="180" height="180" rx="30" fill="#2F3B66"/>
+      <path d="${starPath(46, 20)}" transform="translate(70 80)" fill="#FFD23F" ${O}/>
+      <path d="${starPath(30, 13)}" transform="translate(140 60)" fill="#FFE07A" ${O}/>
+      <path d="${starPath(34, 15)}" transform="translate(130 140)" fill="#FFD23F" ${O}/>
+      <path d="${starPath(20, 9)}" transform="translate(50 150)" fill="#FFE07A" ${O}/>`,
+    "غيمة": `<path d="M48 140 a30 30 0 0 1 8 -58 a40 40 0 0 1 72 -16 a34 34 0 0 1 40 44 a26 26 0 0 1 -6 30 Z" fill="#FFFFFF" ${O}/>
+      ${eyes(84, 120, 108, 6)}${smileP(102, 122, 10)}${cheeks(72, 132, 122)}`,
+    "مطر": `<path d="M48 104 a28 28 0 0 1 8 -54 a38 38 0 0 1 68 -14 a32 32 0 0 1 38 42 a24 24 0 0 1 -6 26 Z" fill="#B9C6D6" ${O}/>
+      ${eyes(88, 120, 78, 5)}<path d="M96 92 Q104 86 112 92" fill="none" ${O}/>
+      ${[[62, 130], [100, 140], [138, 128], [80, 170], [122, 172]].map(([x, y]) => `<path d="M${x} ${y - 16} Q${x + 10} ${y} ${x} ${y + 6} Q${x - 10} ${y} ${x} ${y - 16} Z" fill="#3E8EF7" ${O}/>`).join("")}`,
+    "قوس قزح": `${["#E5484D", "#F08C3A", "#F5C518", "#3FB68B", "#3E8EF7", "#9B6BDF"].map((c, i) => `<path d="M${20 + i * 12} 150 A${80 - i * 12} ${80 - i * 12} 0 0 1 ${180 - i * 12} 150" fill="none" stroke="${c}" stroke-width="13"/>`).join("")}
+      <path d="M8 160 a18 18 0 0 1 20 -26 a20 20 0 0 1 32 4 a16 16 0 0 1 4 22 Z" fill="#fff" ${O}/>
+      <path d="M136 160 a16 16 0 0 1 4 -22 a20 20 0 0 1 32 -4 a18 18 0 0 1 20 26 Z" fill="#fff" ${O}/>`,
+    "برق": `<path d="M44 74 a26 26 0 0 1 8 -50 a36 36 0 0 1 66 -10 a30 30 0 0 1 34 40 a22 22 0 0 1 -6 22 Z" fill="#8E9AAE" ${O}/>
+      <path d="M104 80 L76 132 H100 L86 188 L136 116 H110 L126 80 Z" fill="#FFD23F" ${O}/>`,
+    "نخلة": `<path d="M92 190 Q86 130 104 86 L116 88 Q102 130 110 190 Z" fill="#A0632E" ${O}/>
+      ${[110, 130, 150, 170].map((y) => `<path d="M90 ${y} Q100 ${y - 6} 112 ${y}" fill="none" stroke="#6E4524" stroke-width="4"/>`).join("")}
+      <path d="M108 86 Q60 50 18 76 Q60 62 104 92 Z M108 86 Q150 46 190 70 Q150 64 112 94 Z M108 86 Q90 30 50 22 Q92 46 104 88 Z M108 86 Q130 28 170 22 Q130 48 112 90 Z M108 86 Q72 80 40 120 Q80 92 106 92 Z M108 86 Q150 82 170 118 Q140 92 110 92 Z" fill="#3FB68B" ${O}/>
+      <circle cx="98" cy="98" r="8" fill="#8B4A1E" ${O}/><circle cx="114" cy="100" r="8" fill="#8B4A1E" ${O}/>`,
+    "شجرة": `<path d="M88 190 V128 H112 V190 Z" fill="#A0632E" ${O}/>
+      <path d="M100 18 a40 40 0 0 1 38 32 a34 34 0 0 1 22 54 a34 34 0 0 1 -40 34 a40 40 0 0 1 -48 -4 a34 34 0 0 1 -30 -48 a36 36 0 0 1 26 -42 a40 40 0 0 1 32 -26 Z" fill="#4CBF7F" ${O}/>
+      ${[[70, 76], [126, 66], [104, 112], [64, 116], [140, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#E5484D" ${O}/>`).join("")}`,
+    "وردة": `<path d="M100 120 Q96 160 100 192" fill="none" stroke="#3FB68B" stroke-width="10" stroke-linecap="round"/>
+      <path d="M100 160 Q70 140 60 150 Q76 172 100 166 Z M100 150 Q130 130 142 140 Q126 162 100 156 Z" fill="#4CBF7F" ${O}/>
+      ${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="100" cy="48" rx="24" ry="30" fill="#EE7AB0" ${O} transform="rotate(${a} 100 84)"/>`).join("")}
+      <circle cx="100" cy="84" r="22" fill="#FFD23F" ${O}/>${eyes(92, 108, 80, 4)}${smileP(100, 90, 6)}`,
+    "بحر": `<rect x="10" y="10" width="180" height="180" rx="30" fill="#BFE6FF"/>
+      <circle cx="150" cy="50" r="20" fill="#FFD23F" ${O}/>
+      <path d="M10 110 Q40 90 70 110 T130 110 T190 110 V160 Q190 190 160 190 H40 Q10 190 10 160 Z" fill="#3E8EF7" ${O}/>
+      <path d="M10 140 Q40 124 70 140 T130 140 T190 140" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 96 L60 60 L86 92 Z" fill="#fff" ${O}/><path d="M40 98 H96 L88 110 H48 Z" fill="#E5484D" ${O}/>`,
+    "جبل": `<rect x="10" y="10" width="180" height="180" rx="30" fill="#DDF0FF"/>
+      <path d="M10 170 L80 50 L150 170 Z" fill="#8E7CC3" ${O}/><path d="M80 50 L62 82 L74 76 L84 88 L96 78 Z" fill="#fff" ${O}/>
+      <path d="M90 170 L140 86 L190 170 Z" fill="#6F5FB0" ${O}/><path d="M140 86 L126 110 L138 104 L150 112 Z" fill="#fff" ${O}/>
+      <rect x="10" y="166" width="180" height="24" rx="10" fill="#4CBF7F"/>`,
+    "صحراء": `<rect x="10" y="10" width="180" height="180" rx="30" fill="#FFEFC2"/>
+      <circle cx="150" cy="54" r="22" fill="#FFB43D" ${O}/>
+      <path d="M10 140 Q60 100 110 136 Q150 110 190 130 V160 Q190 190 160 190 H40 Q10 190 10 160 Z" fill="#E9B562" ${O}/>
+      <path d="M50 120 V82 Q50 72 58 72 Q66 72 66 82 V120 M50 96 H40 V84 M66 100 H76 V88" fill="none" stroke="#3FB68B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`,
+    "ثلج": `${[0, 60, 120].map((a) => `<g transform="rotate(${a} 100 100)"><path d="M100 18 V182 M100 46 L80 30 M100 46 L120 30 M100 154 L80 170 M100 154 L120 170" fill="none" stroke="#2D3142" stroke-width="14" stroke-linecap="round"/>
+        <path d="M100 18 V182 M100 46 L80 30 M100 46 L120 30 M100 154 L80 170 M100 154 L120 170" fill="none" stroke="#9BD3FF" stroke-width="7" stroke-linecap="round"/></g>`).join("")}
+      <circle cx="100" cy="100" r="16" fill="#E8F6FF" ${O}/>`,
+    "الأرض": `<circle cx="100" cy="100" r="80" fill="#3E8EF7" ${O}/>
+      <path d="M56 50 Q84 36 96 56 Q92 76 70 78 Q60 92 44 86 Q36 64 56 50 Z M110 92 Q136 80 152 98 Q156 124 136 140 Q118 150 112 130 Q100 112 110 92 Z M64 120 Q80 116 84 132 Q80 150 66 148 Q56 136 64 120 Z" fill="#4CBF7F" ${O}/>
+      ${eyes(84, 116, 104, 6)}${smileP(100, 122, 10)}`,
+  };
+  const art = (name) => (ART[name] ? `<svg viewBox="0 0 200 200" class="art" aria-hidden="true">${ART[name]}</svg>` : "");
+
+  let LEARN = null; // من data/learn.json
+  const voiceUrl = (kind, i, sound) => `assets/voice/${kind}-${i}${sound ? "-sound" : ""}.mp3`;
+
+  // صوت الآيباد احتياطاً فقط إذا ما لقينا الملف
+  function ttsFallback(text) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-SA"; u.rate = 0.8;
+    speechSynthesis.speak(u);
+  }
+  let sayToken = 0;
+  async function sayItem(kind, i, it) {
+    const token = ++sayToken;
+    if (!audio.ctx) await audio.unlock();
+    audio.wake();
+    const playOnce = (url) => audio.load(url).then((buf) => new Promise((res) => {
+      if (token !== sayToken) return res();
+      audio.start(buf, 0, res);
+    }));
+    try { await playOnce(voiceUrl(kind, i)); } catch (_) { ttsFallback(it.say); return; }
+    if (it.sound && token === sayToken) {
+      await wait(250);
+      if (token === sayToken) { try { await playOnce(voiceUrl(kind, i, true)); } catch (_) {} }
+    }
+  }
 
   const learnPop = $("#learnPop");
   let popTimer = null;
-  function pop(bigHtml, word, say) {
+  function pop(bigHtml, word) {
     learnPop.querySelector(".pop-big").innerHTML = bigHtml;
     learnPop.querySelector(".pop-word").textContent = word;
     learnPop.hidden = false;
     const card = learnPop.querySelector(".pop-card");
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
-    speech(say);
     clearTimeout(popTimer);
-    popTimer = setTimeout(() => (learnPop.hidden = true), 2600);
+    popTimer = setTimeout(() => (learnPop.hidden = true), 3200);
   }
   learnPop.addEventListener("click", () => { learnPop.hidden = true; });
 
+  const pic = (name, emoji) => art(name) || `<span class="big">${emoji || ""}</span>`;
+
   function showLearn(kind) {
+    if (!LEARN) return;
     pauseRecitation(); audio.halt(); state.touches.clear();
     state.mode = "learn-" + kind;
     const L = LEARN[kind];
     $("#learnTitle").textContent = L.title;
     const grid = $("#learnGrid");
     grid.innerHTML = "";
-    L.items.forEach((it) => {
+    L.items.forEach((it, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tile";
-      let big, word, say;
+      let big, word;
       if (kind === "colors") {
-        const [name, c] = it;
-        b.innerHTML = `<span class="sw" style="background:${c}"></span><span class="nm">${name}</span>`;
-        big = `<div class="sw" style="background:${c}"></div>`; word = name; say = name;
-      } else if (kind === "animals" || kind === "sky") {
-        const [name, e] = it;
-        b.innerHTML = `<span class="big">${e}</span><span class="nm">${name}</span>`;
-        big = e; word = name; say = name;
+        b.innerHTML = `<span class="sw" style="background:${it.color}"></span><span class="nm">${it.name}</span>`;
+        big = `<div class="sw" style="background:${it.color}"></div>`; word = it.name;
       } else if (kind === "letters") {
-        const [ch, name, w, e] = it;
-        b.innerHTML = `<span class="lt">${ch}</span><span class="ex">${e}</span>`;
-        big = `${ch} <span style="font-family:system-ui">${e}</span>`; word = `${name} — ${w}`; say = `${name}، ${w}`;
+        b.innerHTML = `<span class="lt">${it.letter}</span><span class="ex">${art(it.word) ? `<span class="mini">${art(it.word)}</span>` : it.emoji}</span>`;
+        big = `<div class="letter-row"><span>${it.letter}</span><span class="pop-pic">${pic(it.word, it.emoji)}</span></div>`;
+        word = `${it.name} — ${it.word}`;
+      } else if (kind === "numbers") {
+        b.innerHTML = `<span class="lt">${toArabicDigits(it.n)}</span><span class="nm">${it.n}</span>`;
+        big = `${toArabicDigits(it.n)}<div class="count">${`<span class="mini">${art("نجمة")}</span>`.repeat(it.n)}</div>`;
+        word = it.name;
       } else {
-        const [n, name, e] = it;
-        b.innerHTML = `<span class="lt">${toArabicDigits(n)}</span><span class="nm">${n}</span>`;
-        big = `${toArabicDigits(n)}<div class="count">${e.repeat(n)}</div>`; word = name; say = name;
+        b.innerHTML = `<span class="pic">${pic(it.name, it.emoji)}</span><span class="nm">${it.name}</span>`;
+        big = `<div class="pop-pic">${pic(it.name, it.emoji)}</div>`; word = it.name;
       }
-      b.addEventListener("click", () => pop(big, word, say));
+      b.addEventListener("click", () => { pop(big, word); sayItem(kind, i, it); });
       grid.appendChild(b);
     });
     show("learn");
     $("#learn").scrollTop = 0;
   }
   document.querySelectorAll("#menu .card[data-learn]").forEach((b) => b.addEventListener("click", () => showLearn(b.dataset.learn)));
+  $("#ic-vehicles").innerHTML = art("إسعاف") + art("الدفاع المدني");
+  document.querySelector('.card[data-learn="animals"] .emo').innerHTML = art("أسد") + art("جمل");
+  document.querySelector('.card[data-learn="sky"] .emo').innerHTML = art("شمس") + art("قمر");
+
   $("#learnHome").addEventListener("click", () => { learnPop.hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); });
 
   /* ---------------- المؤقت والنوم ---------------- */
@@ -1110,8 +1352,11 @@
     resetCars();
     if (store.get(SLEEP_KEY) === "1") goSleep();
   };
-  if (EMBED) boot(EMBED.config);
-  else fetch("data/surahs.json").then((r) => r.json()).then(boot);
+  if (EMBED) { LEARN = EMBED.learn; boot(EMBED.config); }
+  else {
+    fetch("data/learn.json").then((r) => r.json()).then((l) => (LEARN = l));
+    fetch("data/surahs.json").then((r) => r.json()).then(boot);
+  }
 
   if (!EMBED && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

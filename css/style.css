@@ -561,3 +561,24 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (orientation: portrait) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .card svg, .card .emo { max-height: 14vh; height: 14vh; }
+
+/* رسومات كرتونية في شاشات التعلّم */
+.art { width: 100%; height: 100%; display: block; overflow: visible; }
+.tile .pic { width: 74%; aspect-ratio: 1; display: block; }
+.tile .ex { width: 30%; aspect-ratio: 1; display: grid; place-items: center; }
+.tile .mini, .count .mini { display: inline-block; width: 100%; }
+.count .mini { width: min(7vmin, 60px); }
+.pop-pic { width: min(44vmin, 380px); aspect-ratio: 1; margin: auto; }
+.pop-pic .big { font-size: min(30vmin, 260px); }
+.letter-row { display: flex; align-items: center; justify-content: center; gap: 4vmin; }
+.letter-row .pop-pic { width: min(30vmin, 260px); }
+.card[data-learn="vehicles"] { background: #FFF1E6; }
+.card .emo svg { height: 100%; width: auto; }
+.menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (orientation: portrait) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.card .emo { display: flex; align-items: center; justify-content: center; gap: 1vmin; height: 14vh; font-size: min(7vmin, 64px); overflow: hidden; }
+.card .emo svg { height: 100%; width: auto; max-width: 48%; }
+.card .emo.letters { font-size: min(9vmin, 80px); }
+
+#ic-vehicles svg { width: 48%; height: auto; }
