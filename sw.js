@@ -1,7 +1,7 @@
 /* Service Worker — يحفظ كل ملفات اللعبة (ومنها كل ملفات الصوت المذكورة في data/surahs.json)
    حتى تعمل بدون إنترنت بعد أول تحميل.
    ⚠️ بعد أي تعديل أو إضافة سورة: غيّر CACHE_VERSION حتى يحدّث الآيباد نسخته. */
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v10";
 const CACHE = `car-workshop-${CACHE_VERSION}`;
 
 const CORE = [
@@ -30,10 +30,22 @@ self.addEventListener("install", (event) => {
     await cache.addAll(["data/learn.json", "data/assets.json"].map((u) => new Request(u, { cache: "reload" })));
     const extra = await (await cache.match("data/assets.json")).json();
     audio.push(...extra);
-    // على دفعات صغيرة حتى لا يثقل على الجهاز
-    for (let i = 0; i < audio.length; i += 8) {
-      await cache.addAll(audio.slice(i, i + 8).map((u) => new Request(u, { cache: "reload" })));
-    }
+    // كل ملف لحاله (لو فشل ملف ما يوقف التثبيت)، ٦ ملفات بالتوازي، ومحاولتين لكل ملف.
+    // تلاوات السور ما تتغير، فنأخذها من النسخة القديمة إن وُجدت (تحديث أسرع).
+    const one = async (u) => {
+      if (u.startsWith("assets/audio/")) {
+        const old = await caches.match(u, { ignoreSearch: true });
+        if (old) return cache.put(u, old);
+      }
+      for (let t = 0; t < 2; t++) {
+        try {
+          const r = await fetch(new Request(u, { cache: "reload" }));
+          if (r.ok) return cache.put(u, r);
+        } catch (_) {}
+      }
+    };
+    let i = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => { while (i < audio.length) await one(audio[i++]); }));
     await self.skipWaiting();
   })());
 });
