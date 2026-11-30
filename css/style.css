@@ -513,3 +513,51 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .board .spin { transform-box: fill-box; transform-origin: center; }
 #pz-car.driving .spin { animation: spin .6s linear infinite; }
 .scene .spin { transform-box: fill-box; transform-origin: center; }
+
+/* ---------- قائمة بثمانية ألعاب ---------- */
+.menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.4vmin; width: min(96vw, 1200px); }
+@media (orientation: portrait) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { font-size: clamp(20px, 3.2vmin, 34px); padding: 2vmin 1.4vmin; }
+.card svg { max-height: 17vh; }
+.card .emo { display: grid; place-items: center; height: 17vh; font-size: min(10vmin, 90px); line-height: 1; font-weight: 800; }
+.card .emo.letters { font-family: "Amiri Quran", serif; color: #3E8EF7; direction: rtl; }
+.card[data-learn="colors"] { background: #FFF0F6; } .card[data-learn="animals"] { background: #FFF4E6; }
+.card[data-learn="letters"] { background: #EEF0FF; } .card[data-learn="numbers"] { background: #EAF8F8; }
+
+/* ---------- شاشة التعلّم ---------- */
+#learn { justify-content: flex-start; background: linear-gradient(180deg, #E3F2FF 0%, #FFF6EA 100%); overflow-y: auto; touch-action: pan-y; }
+.learn-title { margin: 1vmin 0 2.5vmin; font-size: clamp(30px, 5.5vmin, 56px); font-weight: 800; }
+.learn-grid {
+  display: grid; gap: 2vmin; width: min(96vw, 1200px); padding-bottom: 4vmin;
+  grid-template-columns: repeat(auto-fill, minmax(min(19vmin, 170px), 1fr));
+}
+.tile {
+  aspect-ratio: 1; border: 0; border-radius: 28px; background: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vmin;
+  box-shadow: 0 6px 0 #DCE3EC, 0 10px 20px rgba(45,49,66,.1);
+  transition: transform .15s ease;
+}
+.tile:active { transform: scale(.94); }
+.tile .big { font-size: min(10vmin, 92px); line-height: 1.1; }
+.tile .lt { font-family: "Amiri Quran", serif; font-size: min(11vmin, 100px); line-height: 1.2; color: #2D3142; }
+.tile .nm { font-size: clamp(16px, 2.4vmin, 24px); font-weight: 700; color: #5B6275; }
+.tile .sw { width: 70%; aspect-ratio: 1; border-radius: 50%; border: 5px solid #2D3142; box-shadow: inset -10px -12px 0 rgba(0,0,0,.12), inset 8px 8px 0 rgba(255,255,255,.35); }
+.tile .ex { font-size: min(5vmin, 42px); position: absolute; }
+.tile { position: relative; }
+.tile .ex { bottom: 8%; left: 10%; }
+.learn-pop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(45,49,66,.25); }
+.learn-pop[hidden] { display: none; }
+.pop-card {
+  min-width: min(70vmin, 560px); padding: 4vmin 6vmin; border-radius: 40px; background: #fff; text-align: center;
+  box-shadow: 0 20px 60px rgba(45,49,66,.3); animation: popIn .35s cubic-bezier(.3,1.5,.5,1) both;
+}
+@keyframes popIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.pop-big { font-size: min(32vmin, 300px); line-height: 1.15; font-family: "Amiri Quran", serif; color: #2D3142; }
+.pop-big .sw { width: min(40vmin, 360px); aspect-ratio: 1; border-radius: 50%; margin: auto; border: 8px solid #2D3142; box-shadow: inset -24px -28px 0 rgba(0,0,0,.12), inset 18px 18px 0 rgba(255,255,255,.35); }
+.pop-big .count { font-size: min(9vmin, 80px); line-height: 1.3; max-width: 70vmin; margin: auto; }
+.pop-word { font-size: clamp(36px, 7vmin, 72px); font-weight: 800; color: #2D3142; }
+
+.card[data-learn="sky"] { background: #EEF2FF; }
+.menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (orientation: portrait) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card svg, .card .emo { max-height: 14vh; height: 14vh; }

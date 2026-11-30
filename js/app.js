@@ -89,6 +89,7 @@
   const SLEEP_KEY = "carWorkshop.sleeping";
   let settings = { minutes: 10, recite: true, reps: 3, reciter: null, surah: null };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(SKEY) || "{}")); } catch (_) {}
+  if (!(settings.reps >= 2 && settings.reps <= 5)) settings.reps = 3;
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (_) {} };
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -176,7 +177,7 @@
     gapTimer: null,
   };
 
-  const screens = { start: $("#start"), menu: $("#menu"), game: $("#game"), sleep: $("#sleep") };
+  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), game: $("#game"), sleep: $("#sleep") };
   const show = (name) => Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
 
   const ayahEl = $("#ayah");
@@ -239,6 +240,9 @@
     state.offset = 0;
     state.rep += 1; // نفس الآية تتكرر لين تتلوّن سيارتها
     state.playing = false;
+    const waiters = state.waiters || []; state.waiters = [];
+    waiters.forEach((r) => r());
+    if (state.mode === "cars") { checkComplete(); if (moving) return; }
     if (state.phase === "sleep-pending") { goSleep(); return; }
     showAyah(); renderProgress();
     // استراحة قصيرة بين القراءات ثم المتابعة إذا الإصبع ما زال على الشاشة
@@ -364,10 +368,10 @@
       return { x: ((ev.clientX - r.left) / r.width) * W, y: ((ev.clientY - r.top) / r.height) * H };
     };
     function stroke(from, to, color) {
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 40;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 24; // فرشاة أنحف: التلوين ياخذ وقت
       ctx.beginPath();
       if (from) { ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke(); }
-      else { ctx.arc(to.x, to.y, 20, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.arc(to.x, to.y, 12, 0, Math.PI * 2); ctx.fill(); }
     }
     const objectAt = (p) => { const part = PARTS.find((q) => (!q.car || q.obj === activeCar) && hit.isPointInPath(q.path, p.x, p.y)); return part && part.obj; };
     function clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
@@ -464,6 +468,8 @@
   function checkComplete() {
     if (state.phase !== "play" || moving || state.mode !== "cars") return;
     const v = carFor(state.idx);
+    // ما نقطع الآية: السيارة تمشي بس بعد ما تخلص القراءة، وبعد التكرار المطلوب
+    if (audio.src || state.offset > 0 || state.rep < settings.reps) return;
     if (coverage(v.id) >= DONE) parkCar(v);
   }
 
@@ -587,7 +593,10 @@
   };
 
   /* --- اللمس المشترك: التلاوة تشتغل ما دام الإصبع على الشاشة --- */
+  // ينتظر لين تخلص القراءة الحالية (ما نقطع الآية)
+  const untilAyahEnds = () => (audio.src ? new Promise((r) => (state.waiters = [...(state.waiters || []), r])) : Promise.resolve());
   async function nextAyah() {
+    await untilAyahEnds();
     pauseRecitation(); audio.halt();
     state.offset = 0; state.rep = 0;
     state.idx += 1;
@@ -802,7 +811,7 @@
     state.mode = "menu";
     show("menu");
   }
-  document.querySelectorAll("#menu .card").forEach((b) => b.addEventListener("click", () => { audio.wake(); setMode(b.dataset.mode); }));
+  document.querySelectorAll("#menu .card[data-mode]").forEach((b) => b.addEventListener("click", () => { audio.wake(); setMode(b.dataset.mode); }));
   $("#homeBtn").addEventListener("pointerdown", (e) => e.stopPropagation());
   $("#homeBtn").addEventListener("click", showMenu);
 
@@ -818,6 +827,101 @@
   $("#ic-paint").innerHTML = `<path d="${SHAPE.star}" transform="translate(60 70) scale(.55)" fill="#3FB68B" stroke="#2D3142" stroke-width="7"/>
     <path d="${SHAPE.heart}" transform="translate(145 74) scale(.5)" fill="#fff" stroke="#2D3142" stroke-width="7"/>
     <path d="M128 64 Q150 70 170 62" stroke="#EE7AB0" stroke-width="16" stroke-linecap="round" fill="none"/>`;
+
+  /* ================= التعلّم: ألوان، حيوانات، حروف، أرقام =================
+     الاسم يُنطق بصوت الآيباد العربي المدمج (يعمل بدون إنترنت). */
+  const LEARN = {
+    colors: { title: "الألوان", items: [
+      ["أحمر", "#E5484D"], ["أزرق", "#3E8EF7"], ["أصفر", "#F5C518"], ["أسود", "#22252C"], ["أخضر", "#3FB68B"],
+      ["أبيض", "#FFFFFF"], ["برتقالي", "#F08C3A"], ["بنفسجي", "#9B6BDF"], ["وردي", "#EE7AB0"], ["بني", "#9A6B45"]] },
+    animals: { title: "الحيوانات", items: [
+      ["جمل", "🐪"], ["صقر", "🦅"], ["حصان", "🐴"], ["خروف", "🐑"], ["ماعز", "🐐"], ["غزال", "🦌"],
+      ["ضب", "🦎"], ["ذيب", "🐺"], ["ثعلب", "🦊"], ["أسد", "🦁"], ["زرافة", "🦒"], ["قطة", "🐱"],
+      ["كلب", "🐶"], ["حمامة", "🕊️"], ["دجاجة", "🐔"], ["ديك", "🐓"], ["أرنب", "🐰"], ["بقرة", "🐄"]] },
+    letters: { title: "الحروف", items: [
+      ["أ", "ألِف", "أسد", "🦁"], ["ب", "باء", "بطة", "🦆"], ["ت", "تاء", "تفاحة", "🍎"], ["ث", "ثاء", "ثعلب", "🦊"],
+      ["ج", "جيم", "جمل", "🐪"], ["ح", "حاء", "حصان", "🐴"], ["خ", "خاء", "خروف", "🐑"], ["د", "دال", "دجاجة", "🐔"],
+      ["ذ", "ذال", "ذيب", "🐺"], ["ر", "راء", "رمّانة", "🍑"], ["ز", "زاي", "زرافة", "🦒"], ["س", "سين", "سمكة", "🐟"],
+      ["ش", "شين", "شمس", "☀️"], ["ص", "صاد", "صقر", "🦅"], ["ض", "ضاد", "ضفدع", "🐸"], ["ط", "طاء", "طائرة", "✈️"],
+      ["ظ", "ظاء", "ظرف", "✉️"], ["ع", "عين", "عنب", "🍇"], ["غ", "غين", "غيمة", "☁️"], ["ف", "فاء", "فيل", "🐘"],
+      ["ق", "قاف", "قطة", "🐱"], ["ك", "كاف", "كلب", "🐶"], ["ل", "لام", "ليمون", "🍋"], ["م", "ميم", "موز", "🍌"],
+      ["ن", "نون", "نحلة", "🐝"], ["هـ", "هاء", "هدية", "🎁"], ["و", "واو", "وردة", "🌹"], ["ي", "ياء", "يد", "✋"]] },
+    sky: { title: "السماء والطبيعة", items: [
+      ["شمس", "☀️"], ["قمر", "🌙"], ["نجمة", "⭐"], ["نجوم", "✨"], ["غيمة", "☁️"], ["مطر", "🌧️"],
+      ["قوس قزح", "🌈"], ["برق", "⚡"], ["نخلة", "🌴"], ["شجرة", "🌳"], ["وردة", "🌸"], ["بحر", "🌊"],
+      ["جبل", "⛰️"], ["صحراء", "🏜️"], ["ثلج", "❄️"], ["الأرض", "🌍"]] },
+    numbers: { title: "الأرقام", items: [
+      [1, "واحد", "⭐"], [2, "اثنان", "🍎"], [3, "ثلاثة", "🚗"], [4, "أربعة", "🐟"], [5, "خمسة", "🌹"],
+      [6, "ستة", "🎈"], [7, "سبعة", "🐥"], [8, "ثمانية", "🍓"], [9, "تسعة", "⚽"], [10, "عشرة", "🌟"]] },
+  };
+
+  const speech = (() => {
+    let voice = null;
+    const pick = () => {
+      const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      voice = vs.find((v) => /^ar[-_]SA/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null;
+    };
+    if (window.speechSynthesis) { pick(); speechSynthesis.addEventListener?.("voiceschanged", pick); }
+    return (text) => {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA"; if (voice) u.voice = voice;
+      u.rate = 0.8; u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    };
+  })();
+
+  const learnPop = $("#learnPop");
+  let popTimer = null;
+  function pop(bigHtml, word, say) {
+    learnPop.querySelector(".pop-big").innerHTML = bigHtml;
+    learnPop.querySelector(".pop-word").textContent = word;
+    learnPop.hidden = false;
+    const card = learnPop.querySelector(".pop-card");
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    speech(say);
+    clearTimeout(popTimer);
+    popTimer = setTimeout(() => (learnPop.hidden = true), 2600);
+  }
+  learnPop.addEventListener("click", () => { learnPop.hidden = true; });
+
+  function showLearn(kind) {
+    pauseRecitation(); audio.halt(); state.touches.clear();
+    state.mode = "learn-" + kind;
+    const L = LEARN[kind];
+    $("#learnTitle").textContent = L.title;
+    const grid = $("#learnGrid");
+    grid.innerHTML = "";
+    L.items.forEach((it) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tile";
+      let big, word, say;
+      if (kind === "colors") {
+        const [name, c] = it;
+        b.innerHTML = `<span class="sw" style="background:${c}"></span><span class="nm">${name}</span>`;
+        big = `<div class="sw" style="background:${c}"></div>`; word = name; say = name;
+      } else if (kind === "animals" || kind === "sky") {
+        const [name, e] = it;
+        b.innerHTML = `<span class="big">${e}</span><span class="nm">${name}</span>`;
+        big = e; word = name; say = name;
+      } else if (kind === "letters") {
+        const [ch, name, w, e] = it;
+        b.innerHTML = `<span class="lt">${ch}</span><span class="ex">${e}</span>`;
+        big = `${ch} <span style="font-family:system-ui">${e}</span>`; word = `${name} — ${w}`; say = `${name}، ${w}`;
+      } else {
+        const [n, name, e] = it;
+        b.innerHTML = `<span class="lt">${toArabicDigits(n)}</span><span class="nm">${n}</span>`;
+        big = `${toArabicDigits(n)}<div class="count">${e.repeat(n)}</div>`; word = name; say = name;
+      }
+      b.addEventListener("click", () => pop(big, word, say));
+      grid.appendChild(b);
+    });
+    show("learn");
+    $("#learn").scrollTop = 0;
+  }
+  document.querySelectorAll("#menu .card[data-learn]").forEach((b) => b.addEventListener("click", () => showLearn(b.dataset.learn)));
+  $("#learnHome").addEventListener("click", () => { learnPop.hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); });
 
   /* ---------------- المؤقت والنوم ---------------- */
   let lastTick = performance.now();
@@ -935,6 +1039,10 @@
 
     $("#pRecite").checked = settings.recite;
 
+    segButtons($("#pReps"), [2, 3, 4, 5].map((n) => ({ n, label: `${toArabicDigits(n)} مرات` })),
+      (it) => it.n === settings.reps,
+      (it) => { settings.reps = it.n; saveSettings(); });
+
 
     $("#pReciterBox").hidden = config.reciters.length < 2;
     segButtons($("#pReciter"), config.reciters.map((r) => ({ r, label: r.name })),
@@ -980,7 +1088,7 @@
   $("#pWake").addEventListener("click", async () => { closeParent(); await wakeUp(); });
 
   /* ---------------- منع الإيماءات غير المرغوبة ---------------- */
-  const insideParent = (t) => t instanceof Element && t.closest("#parent");
+  const insideParent = (t) => t instanceof Element && t.closest("#parent, #learn");
   ["gesturestart", "gesturechange", "gestureend"].forEach((t) =>
     document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
   document.addEventListener("touchmove", (e) => { if (!insideParent(e.target)) e.preventDefault(); }, { passive: false });

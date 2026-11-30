@@ -35,7 +35,20 @@
       <button class="card" data-mode="puzzle" type="button"><svg viewBox="0 0 200 140" id="ic-puzzle"></svg><span>ركّب السيارة</span></button>
       <button class="card" data-mode="shapes" type="button"><svg viewBox="0 0 200 140" id="ic-shapes"></svg><span>صندوق الأشكال</span></button>
       <button class="card" data-mode="paint" type="button"><svg viewBox="0 0 200 140" id="ic-paint"></svg><span>لوّن الأشكال</span></button>
+      <button class="card" data-learn="colors" type="button"><b class="emo">🔴🟡🔵</b><span>الألوان</span></button>
+      <button class="card" data-learn="animals" type="button"><b class="emo">🦁🐪</b><span>الحيوانات</span></button>
+      <button class="card" data-learn="sky" type="button"><b class="emo">☀️🌙⭐</b><span>السماء</span></button>
+      <button class="card" data-learn="letters" type="button"><b class="emo letters">أ ب ت</b><span>الحروف</span></button>
+      <button class="card" data-learn="numbers" type="button"><b class="emo letters">١ ٢ ٣</b><span>الأرقام</span></button>
     </div>
+  </section>
+
+  <!-- التعلّم: ألوان، حيوانات، حروف، أرقام -->
+  <section id="learn" class="screen" aria-label="تعلّم">
+    <button id="learnHome" class="home-btn" type="button" aria-label="الألعاب">🏠</button>
+    <h2 id="learnTitle" class="learn-title"></h2>
+    <div id="learnGrid" class="learn-grid"></div>
+    <div id="learnPop" class="learn-pop" hidden><div class="pop-card"><div class="pop-big"></div><div class="pop-word"></div></div></div>
   </section>
 
   <!-- شاشة اللعب -->
@@ -84,6 +97,11 @@
         <h3>الصوت</h3>
         <label class="switch"><input id="pRecite" type="checkbox"><span>تلاوة الآيات</span></label>
         
+      </div>
+
+      <div class="p-section">
+        <h3>تكرار كل آية (قبل ما تنتقل السيارة للبيت)</h3>
+        <div id="pReps" class="seg"></div>
       </div>
 
       <div class="p-section" id="pReciterBox">
