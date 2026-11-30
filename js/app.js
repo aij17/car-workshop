@@ -9,36 +9,74 @@
   const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
   const EMBED = window.CAR_WORKSHOP_EMBED || null; // موجود فقط في نسخة الملف الواحد
 
-  /* ---------------- رسم السيارة ---------------- */
-  const BODY = "M62 112 H124 C136 66 160 52 196 52 H262 C298 52 320 72 338 112 H346 C362 112 374 126 374 144 V168 C374 182 364 192 350 192 H52 C38 192 28 182 28 168 V146 C28 126 42 112 62 112 Z";
-  const WHEEL = `<circle r="35" fill="#2D3142"/><circle r="17" fill="#E3E6EB"/>
-    <circle cx="0" cy="-9" r="3.5" fill="#2D3142"/><circle cx="8" cy="5" r="3.5" fill="#2D3142"/><circle cx="-8" cy="5" r="3.5" fill="#2D3142"/>`;
-  // كل ما فوق طبقة الألوان: الخطوط والشبابيك والعجلات والعين
-  const DETAILS = `
-  <path d="${BODY}" fill="none" class="line"/>
-  <path d="M146 110 C155 82 170 70 196 70 H222 V110 Z" fill="#D6ECFA" class="line" style="stroke-width:5"/>
-  <path d="M236 70 H260 C288 70 304 88 316 110 H236 Z" fill="#D6ECFA" class="line" style="stroke-width:5"/>
-  <path d="M160 100 C166 86 174 80 186 79" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-  <path d="M229 118 V182" fill="none" class="line" style="stroke-width:4;opacity:.3"/>
-  <rect x="244" y="132" width="24" height="7" rx="3.5" fill="#2D3142" opacity=".45"/>
-  <rect x="358" y="128" width="12" height="24" rx="6" fill="#FF9F68"/>
-  <g class="eye-open">
-    <circle cx="60" cy="140" r="18" fill="#fff" class="line" style="stroke-width:5"/>
-    <circle cx="55" cy="142" r="9" fill="#2D3142"/><circle cx="52" cy="139" r="3" fill="#fff"/>
-  </g>
-  <path class="eye-closed line" fill="none" d="M43 141 Q60 156 77 141" style="stroke-width:5"/>
-  <path d="M40 172 Q53 181 66 172" fill="none" class="line" style="stroke-width:4"/>
-  <g transform="translate(108 192)"><g class="spin">${WHEEL}</g></g>
-  <g transform="translate(296 192)"><g class="spin">${WHEEL}</g></g>`;
-  const SHADOW = `<ellipse cx="200" cy="230" rx="172" ry="12" fill="rgba(45,49,66,.12)"/>`;
+  /* ---------------- السيارات (رسم واقعي مبسّط، المقدمة على اليسار) ---------------- */
+  // عجلة: إطار + جنط بخمس أذرع
+  const WHEEL = `<circle r="37" fill="#22252C"/><circle r="33" fill="none" stroke="#3A3E48" stroke-width="3"/>
+    <circle r="23" fill="url(#rimG)"/>
+    ${[0, 72, 144, 216, 288].map((a) => `<rect x="-3.5" y="-21" width="7" height="17" rx="3" fill="#8D96A3" transform="rotate(${a})"/>`).join("")}
+    <circle r="7" fill="#6B7380"/><circle r="2.5" fill="#C9CED6"/>`;
+  // تدرجات اللمعة والظل فوق اللون + الجنط
+  const CAR_DEFS = `<defs>
+    <linearGradient id="shadeG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".32" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8F4FC"/><stop offset=".55" stop-color="#A9CBE3"/><stop offset="1" stop-color="#7EA6C4"/></linearGradient>
+    <radialGradient id="rimG"><stop offset="0" stop-color="#F1F3F6"/><stop offset="1" stop-color="#A8B0BB"/></radialGradient>
+  </defs>`;
+  const GL = `fill="url(#glassG)" stroke="#2D3142" stroke-width="4" stroke-linejoin="round"`;
+  const archs = (ws) => ws.map(([x, y]) => `<path d="M${x - 46} ${y + 2} A46 46 0 0 1 ${x + 46} ${y + 2} Z" fill="#2A2D35"/>`).join("");
+  const lights = (front, rear) => `
+    <path d="${front}" fill="#FFF3B0" stroke="#2D3142" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="${rear}" fill="#E5484D" stroke="#2D3142" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const bumpers = `<rect x="24" y="164" width="44" height="18" rx="8" fill="#A7AFBA" stroke="#2D3142" stroke-width="3.5"/>
+    <rect x="340" y="164" width="40" height="18" rx="8" fill="#A7AFBA" stroke="#2D3142" stroke-width="3.5"/>`;
+  const handle = (x, y) => `<rect x="${x}" y="${y}" width="22" height="6" rx="3" fill="#2D3142" opacity=".55"/>`;
+
+  const VEHICLES = [
+    { id: "sedan", wheels: [[100, 190], [300, 190]],
+      body: "M30 168 Q28 142 52 134 L122 120 Q150 80 186 70 Q214 62 258 63 Q298 65 332 114 L362 120 Q380 126 380 150 V170 Q380 188 362 188 H46 Q30 188 30 168 Z",
+      art: `<path d="M142 118 Q160 86 190 78 L224 76 V118 Z" ${GL}/>
+        <path d="M236 76 L260 76 Q290 80 314 116 L236 118 Z" ${GL}/>
+        <path d="M128 124 L120 112 L136 110 Z" fill="#2D3142"/>
+        <path d="M230 122 V178 M140 124 Q136 150 138 178" fill="none" stroke="#2D3142" stroke-width="3" opacity=".45"/>
+        ${handle(196, 132)} ${handle(254, 132)}` ,
+      lights: ["M34 140 Q38 132 56 130 L72 130 L66 146 L36 148 Z", "M370 128 L380 132 V148 L366 146 Z"] },
+    { id: "suv", wheels: [[100, 190], [302, 190]],
+      body: "M30 170 V132 Q30 120 46 118 L98 112 L130 58 Q136 48 152 48 H342 Q366 48 370 72 L374 120 Q380 126 380 142 V170 Q380 188 362 188 H48 Q30 188 30 170 Z",
+      art: `<path d="M110 110 L138 64 H204 V110 Z" ${GL}/>
+        <rect x="216" y="64" width="66" height="46" rx="4" ${GL}/>
+        <path d="M294 64 H340 Q354 64 356 80 L358 110 H294 Z" ${GL}/>
+        <path d="M150 42 H340" stroke="#2D3142" stroke-width="5" stroke-linecap="round"/>
+        <path d="M210 116 V178 M110 116 Q106 150 108 178" fill="none" stroke="#2D3142" stroke-width="3" opacity=".45"/>
+        ${handle(176, 128)} ${handle(254, 128)}`,
+      lights: ["M34 132 Q36 126 50 126 L76 124 L72 142 L34 144 Z", "M368 124 L378 126 V150 L366 148 Z"] },
+    { id: "hatch", wheels: [[104, 190], [296, 190]],
+      body: "M30 168 Q28 144 54 136 L120 124 Q152 76 192 68 H300 Q334 68 350 102 L366 128 Q380 136 380 156 V170 Q380 188 362 188 H46 Q30 188 30 168 Z",
+      art: `<path d="M142 122 Q164 86 196 82 H238 V122 Z" ${GL}/>
+        <path d="M250 82 H298 Q326 82 338 112 L340 122 H250 Z" ${GL}/>
+        <path d="M244 126 V178" fill="none" stroke="#2D3142" stroke-width="3" opacity=".45"/>
+        ${handle(204, 136)}`,
+      lights: ["M34 144 Q38 136 56 134 L72 134 L66 150 L36 152 Z", "M368 132 L380 140 V156 L366 154 Z"] },
+  ];
+  // كل ما فوق طبقة اللون (بدون العجلات)
+  VEHICLES.forEach((v) => {
+    v.top = `${archs(v.wheels)}
+      <path d="${v.body}" fill="url(#shadeG)" stroke="none"/>
+      ${v.art} ${lights(...v.lights)} ${bumpers}
+      <path d="${v.body}" fill="none" stroke="#2D3142" stroke-width="6" stroke-linejoin="round"/>`;
+    v.wheelsSvg = v.wheels.map(([x, y]) => `<g transform="translate(${x} ${y})"><g class="spin">${WHEEL}</g></g>`).join("");
+    v.details = v.top + v.wheelsSvg;
+  });
+  const SHADOW = `<ellipse cx="205" cy="228" rx="178" ry="11" fill="rgba(45,49,66,.14)"/>`;
 
   // سيارة كاملة بلون واحد (للبداية والنوم)
-  const carSVG = () => `<svg class="car" viewBox="0 0 400 250" aria-hidden="true">${SHADOW}<path class="paint" d="${BODY}"/>${DETAILS}</svg>`;
-  function makeCar(color, extraClass = "") {
+  const carSVG = (v = VEHICLES[0]) => `<svg class="car" viewBox="0 0 400 250" aria-hidden="true">${CAR_DEFS}${SHADOW}<path class="paint" d="${v.body}"/>${v.details}</svg>`;
+  function makeCar(color, extraClass = "", v) {
     const d = document.createElement("div");
     if (extraClass) d.className = extraClass;
     d.style.setProperty("--car", color);
-    d.innerHTML = carSVG();
+    d.innerHTML = carSVG(v);
     return d;
   }
   document.querySelectorAll("[data-car]").forEach((el) => {
@@ -128,6 +166,7 @@
   /* ---------------- حالة اللعبة ---------------- */
   const state = {
     phase: "start", // start | play | sleep
+    mode: "menu", // menu | cars | puzzle | shapes | paint
     parentOpen: false,
     activeMs: 0,
     touches: new Map(), // pointerId -> آخر نقطة
@@ -137,7 +176,7 @@
     gapTimer: null,
   };
 
-  const screens = { start: $("#start"), game: $("#game"), sleep: $("#sleep") };
+  const screens = { start: $("#start"), menu: $("#menu"), game: $("#game"), sleep: $("#sleep") };
   const show = (name) => Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
 
   const ayahEl = $("#ayah");
@@ -218,33 +257,7 @@
 
   /* ---------------- المشهد: سيارات وبيوت وشجرة وشمس — كلها قابلة للتلوين ---------------- */
   const W = 1200, H = 900;
-  const wheel = (x, y) => `<g transform="translate(${x} ${y})"><g class="spin">${WHEEL}</g></g>`;
-  const eye = (x, y) => `<g class="blink" style="transform-origin:${x}px ${y}px">
-      <circle cx="${x}" cy="${y}" r="18" fill="#fff" class="line" style="stroke-width:5"/>
-      <circle cx="${x - 5}" cy="${y + 2}" r="9" fill="#2D3142"/><circle cx="${x - 8}" cy="${y - 1}" r="3" fill="#fff"/></g>`;
-  const smile = (x, y) => `<path d="M${x} ${y} Q${x + 13} ${y + 9} ${x + 26} ${y}" fill="none" class="line" style="stroke-width:4"/>`;
-  const GLASS = `fill="#D6ECFA" class="line" style="stroke-width:5"`;
-
-  // مسارات المركبات بإحداثيات محلية 400×250 (المقدمة على اليسار)
-  const VAN = "M36 120 L70 52 Q76 40 92 40 H340 Q370 40 370 70 V176 Q370 192 354 192 H52 Q36 192 36 176 Z";
-  const BUG = "M70 192 Q30 192 30 160 Q30 120 80 112 Q110 50 200 50 Q290 50 320 112 Q370 120 370 160 Q370 192 330 192 Z";
-  const VEHICLES = [
-    { id: "sedan", body: BODY, tx: 380, details: DETAILS.replace(/<g class="eye-open">[\s\S]*?<\/g>/, eye(60, 140)) },
-    { id: "van", body: VAN, tx: 380, details: `
-        <path d="${VAN}" fill="none" class="line"/>
-        <path d="M82 110 L106 60 H150 V110 Z" ${GLASS}/>
-        <rect x="166" y="60" width="72" height="50" rx="8" ${GLASS}/>
-        <rect x="254" y="60" width="86" height="50" rx="8" ${GLASS}/>
-        <path d="M244 120 V182" fill="none" class="line" style="stroke-width:4;opacity:.3"/>
-        <rect x="358" y="130" width="10" height="24" rx="5" fill="#FF9F68"/>
-        ${eye(66, 146)} ${smile(46, 174)} ${wheel(105, 192)} ${wheel(300, 192)}` },
-    { id: "bug", body: BUG, tx: 380, details: `
-        <path d="${BUG}" fill="none" class="line"/>
-        <path d="M124 110 Q144 70 200 68 Q256 70 276 110 Z" ${GLASS}/>
-        <path d="M200 70 V110" fill="none" class="line" style="stroke-width:5"/>
-        <rect x="350" y="134" width="12" height="20" rx="6" fill="#FF9F68"/>
-        ${eye(70, 146)} ${smile(48, 174)} ${wheel(110, 192)} ${wheel(290, 192)}` },
-  ];
+  VEHICLES.forEach((v) => (v.tx = 380));
   const CAR_Y = 540, CAR_S = 1.1;
 
   const HOUSE1 = { walls: "M110 430 H330 V610 H110 Z", roof: "M90 440 L220 320 L350 440 Z" };
@@ -304,7 +317,7 @@
         ${VEHICLES.map((v) => `<ellipse data-obj="${v.id}" cx="${v.tx + 200 * CAR_S}" cy="${CAR_Y + 230 * CAR_S}" rx="${170 * CAR_S}" ry="10" fill="rgba(45,49,66,.12)"/>`).join("")}
         ${base}</svg>
       <canvas class="layer"></canvas>
-      <svg class="layer overlay car" viewBox="0 0 ${W} ${H}" aria-hidden="true">${OVERLAY}</svg>`;
+      <svg class="layer overlay car" viewBox="0 0 ${W} ${H}" aria-hidden="true">${CAR_DEFS}${OVERLAY}</svg>`;
     const canvas = host.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     const hit = document.createElement("canvas").getContext("2d");
@@ -380,7 +393,7 @@
 
   // بالونات هادئة بألوان الآيات عند ختم السورة
   function balloons() {
-    const box = $("#scene");
+    const box = $("#game");
     surah().ayat.forEach((ay, i) => {
       const b = document.createElement("span");
       b.className = "balloon";
@@ -449,7 +462,7 @@
   }
 
   function checkComplete() {
-    if (state.phase !== "play" || moving) return;
+    if (state.phase !== "play" || moving || state.mode !== "cars") return;
     const v = carFor(state.idx);
     if (coverage(v.id) >= DONE) parkCar(v);
   }
@@ -509,13 +522,14 @@
     VEHICLES.forEach((v) => erasePart(v.id));
     showCar(state.idx);
   }
-  setInterval(() => { if (state.touches.size) checkComplete(); }, 1200);
+  setInterval(() => { if (state.touches.size) afterLift(); }, 1200);
 
   /* ---------------- اللمس ---------------- */
   const game = $("#game");
   game.addEventListener("pointerdown", (ev) => {
     if (state.phase !== "play" || state.parentOpen) return;
     audio.wake();
+    if (state.mode !== "cars") { state.touches.set(ev.pointerId, {}); resumeRecitation(); return; }
     try { game.setPointerCapture(ev.pointerId); } catch (_) {}
     const p = painter.toScene(ev);
     state.touches.set(ev.pointerId, p);
@@ -525,7 +539,7 @@
   });
   game.addEventListener("pointermove", (ev) => {
     const last = state.touches.get(ev.pointerId);
-    if (!last || state.phase !== "play") return;
+    if (!last || state.phase !== "play" || state.mode !== "cars") return;
     const events = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
     let prev = last;
     for (const e of events.length ? events : [ev]) {
@@ -540,9 +554,270 @@
   });
   const lift = (ev) => {
     if (!state.touches.delete(ev.pointerId)) return;
-    if (state.touches.size === 0) { pauseRecitation(); checkComplete(); } // رفع آخر إصبع يوقف الصوت
+    if (state.touches.size === 0) { pauseRecitation(); afterLift(); } // رفع آخر إصبع يوقف الصوت
   };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => game.addEventListener(t, lift));
+
+  function afterLift() {
+    if (state.mode === "cars") checkComplete();
+    else if (state.mode === "paint") paintGame.check();
+  }
+
+  /* ================= الألعاب الإضافية ================= */
+  const NS = "http://www.w3.org/2000/svg";
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const svgPt = (svg, ev) => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  const boards = { puzzle: $("#board-puzzle"), shapes: $("#board-shapes"), paint: $("#board-paint") };
+  const ROOM = `<defs><linearGradient id="roomG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F3FF"/><stop offset="1" stop-color="#F7FBFF"/></linearGradient></defs>
+    <rect width="1200" height="900" fill="url(#roomG)"/><rect y="640" width="1200" height="260" fill="#EADCC8"/>
+    <path d="M0 640 H1200" stroke="#D5C3AA" stroke-width="6"/>`;
+
+  // أشكال هندسية (مركزها 0,0)
+  const starPath = (R, r) => {
+    let d = "";
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r : R; d += `${i ? "L" : "M"}${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)} `; }
+    return d + "Z";
+  };
+  const SHAPE = {
+    circle: "M0 -82 A82 82 0 1 1 -0.1 -82 Z",
+    square: "M-74 -74 H74 V74 H-74 Z",
+    triangle: "M0 -86 L94 74 H-94 Z",
+    star: starPath(96, 42),
+    heart: "M0 78 C-60 36 -96 4 -96 -32 C-96 -64 -70 -84 -46 -84 C-24 -84 -8 -70 0 -54 C8 -70 24 -84 46 -84 C70 -84 96 -64 96 -32 C96 4 60 36 0 78 Z",
+  };
+
+  /* --- اللمس المشترك: التلاوة تشتغل ما دام الإصبع على الشاشة --- */
+  async function nextAyah() {
+    pauseRecitation(); audio.halt();
+    state.offset = 0; state.rep = 0;
+    state.idx += 1;
+    if (state.idx >= surah().ayat.length) { state.idx = 0; balloons(); }
+    renderProgress(); showAyah(); ayahEl.classList.add("paused");
+  }
+
+  /* --- سحب وإفلات --- */
+  function draggable(svg, el, { onDrop, raise = true }) {
+    let pos = { x: 0, y: 0 }, grab = null, locked = false;
+    const place = (p, smooth) => {
+      el.style.transition = smooth ? "transform .45s cubic-bezier(.3,.7,.3,1)" : "none";
+      el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      pos = p;
+    };
+    place(pos);
+    el.addEventListener("pointerdown", (ev) => {
+      if (locked) return;
+      try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+      const q = svgPt(svg, ev);
+      grab = { id: ev.pointerId, dx: q.x - pos.x, dy: q.y - pos.y };
+      el.classList.add("grabbed");
+      if (raise) el.parentNode.appendChild(el);
+    });
+    el.addEventListener("pointermove", (ev) => {
+      if (!grab || ev.pointerId !== grab.id) return;
+      const q = svgPt(svg, ev);
+      place({ x: q.x - grab.dx, y: q.y - grab.dy });
+    });
+    const up = (ev) => {
+      if (!grab || ev.pointerId !== grab.id) return;
+      grab = null; el.classList.remove("grabbed");
+      const r = onDrop(pos);
+      if (r) { locked = true; place(r, true); } else place({ x: 0, y: 0 }, true); // يرجع مكانه بهدوء
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  }
+
+  /* --- ١) ركّب السيارة: الجسم والعجلتين في أماكنها --- */
+  function buildPuzzle() {
+    const svg = boards.puzzle.querySelector("svg");
+    const v = carFor(state.idx), color = currentAyah().color;
+    const S = 1.25, TX = 350, TY = 250;
+    const at = (x, y) => [TX + x * S, TY + y * S];
+    // أماكن البداية (مبعثرة تحت)
+    const start = { body: [-230, 330], w0: [430, 230], w1: [330, 260] };
+    svg.innerHTML = `${ROOM}${CAR_DEFS}
+      <g transform="translate(${TX} ${TY}) scale(${S})" class="ghost">
+        <path d="${v.body}"/>${v.wheels.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="37"/>`).join("")}</g>
+      <g id="pz-car"></g>`;
+    const car = svg.querySelector("#pz-car");
+    const mk = (key, inner) => {
+      const outer = document.createElementNS(NS, "g");
+      const off = start[key];
+      outer.innerHTML = `<g transform="translate(${off[0]} ${off[1]})"><g transform="translate(${TX} ${TY}) scale(${S})">${inner}</g></g>`;
+      outer.classList.add("piece");
+      car.appendChild(outer);
+      return { outer, off };
+    };
+    const parts = [
+      mk("body", `<path d="${v.body}" fill="${color}"/>${v.top}`),
+      ...v.wheels.map(([x, y], i) => mk("w" + i, `<g transform="translate(${x} ${y})"><g class="spin">${WHEEL}</g></g>`)),
+    ];
+    let placed = 0;
+    parts.forEach(({ outer, off }) => {
+      draggable(svg, outer, {
+        raise: false, // العجلات تبقى فوق الجسم
+        onDrop: (p) => {
+          const dx = p.x + off[0], dy = p.y + off[1];
+          if (Math.hypot(dx, dy) > 140) return null;
+          placed += 1;
+          if (placed === parts.length) setTimeout(finish, 500);
+          return { x: -off[0], y: -off[1] };
+        },
+      });
+    });
+    async function finish() {
+      car.classList.add("driving");
+      await car.animate([{ transform: "translateX(0)" }, { transform: "translateX(-1100px)" }],
+        { duration: 2600, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+      await nextAyah();
+      if (state.mode === "puzzle") buildPuzzle();
+    }
+    void at;
+  }
+
+  /* --- ٢) صندوق الأشكال: كل شكل في فتحته --- */
+  function buildShapes() {
+    const svg = boards.shapes.querySelector("svg");
+    const kinds = shuffle(["circle", "square", "triangle", "star"]).slice(0, 3);
+    const holes = shuffle(kinds);
+    const colors = shuffle(config.palette).slice(0, 3);
+    const HX = [330, 600, 870], HY = 700, PY = 360;
+    const PX = shuffle([300, 600, 900]);
+    svg.innerHTML = `${ROOM}
+      <rect x="150" y="560" width="900" height="280" rx="40" fill="#C98B5B" stroke="#2D3142" stroke-width="6"/>
+      <rect x="150" y="560" width="900" height="60" rx="30" fill="#DDA273" stroke="#2D3142" stroke-width="6"/>
+      ${holes.map((k, i) => `<path d="${SHAPE[k]}" transform="translate(${HX[i]} ${HY}) scale(.8)" fill="#4A3426" stroke="#2D3142" stroke-width="5"/>`).join("")}
+      <g id="sh-pieces"></g>`;
+    const box = svg.querySelector("#sh-pieces");
+    let done = 0;
+    kinds.forEach((k, i) => {
+      const g = document.createElementNS(NS, "g");
+      g.classList.add("piece");
+      g.innerHTML = `<path d="${SHAPE[k]}" transform="translate(${PX[i]} ${PY}) scale(.74)" fill="${colors[i]}" stroke="#2D3142" stroke-width="7" stroke-linejoin="round"/>
+        <path d="${SHAPE[k]}" transform="translate(${PX[i] - 8} ${PY - 10}) scale(.45)" fill="#fff" opacity=".22"/>`;
+      box.appendChild(g);
+      draggable(svg, g, {
+        onDrop: (p) => {
+          const x = PX[i] + p.x, y = PY + p.y;
+          const h = holes.findIndex((_, j) => Math.hypot(HX[j] - x, HY - y) < 130);
+          if (h < 0 || holes[h] !== k) return null; // فتحة غلط: يرجع مكانه
+          done += 1;
+          if (done === kinds.length) setTimeout(finish, 700);
+          return { x: HX[h] - PX[i], y: HY - PY };
+        },
+      });
+    });
+    async function finish() {
+      box.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 600 });
+      await wait(900);
+      await nextAyah();
+      if (state.mode === "shapes") buildShapes();
+    }
+  }
+
+  /* --- ٣) لوّن الأشكال --- */
+  const paintGame = (() => {
+    const host = boards.paint;
+    let canvas, ctx, parts = [], scale = 1, samples = [], last = new Map(), busy = false;
+    function build() {
+      const kinds = shuffle(["triangle", "square", "circle", "star", "heart"]).slice(0, 4);
+      const XS = [170, 450, 750, 1030], Y = 500, K = 1.35;
+      parts = kinds.map((k, i) => {
+        const path = new Path2D();
+        path.addPath(new Path2D(SHAPE[k]), new DOMMatrix([K, 0, 0, K, XS[i], Y]));
+        return { k, x: XS[i], path };
+      });
+      const shapeSvg = (fill, extra = "") => kinds.map((k, i) => `<path d="${SHAPE[k]}" transform="matrix(${K} 0 0 ${K} ${XS[i]} ${Y})" fill="${fill}" ${extra}/>`).join("");
+      host.innerHTML = `
+        <svg class="layer" viewBox="0 0 1200 900">${ROOM}${shapeSvg("#fff")}</svg>
+        <canvas class="layer"></canvas>
+        <svg class="layer" viewBox="0 0 1200 900" style="pointer-events:none">${shapeSvg("none", 'stroke="#2D3142" stroke-width="7" stroke-linejoin="round"')}</svg>`;
+      canvas = host.querySelector("canvas");
+      ctx = canvas.getContext("2d");
+      const hit = document.createElement("canvas").getContext("2d");
+      samples = parts.map((p) => { const l = []; for (let x = 0; x < 1200; x += 10) for (let y = 0; y < 900; y += 10) if (hit.isPointInPath(p.path, x, y)) l.push([x, y]); return l; });
+      busy = false;
+      resize();
+    }
+    function resize() {
+      const r = host.getBoundingClientRect();
+      if (!r.width || !canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scale = (r.width / 1200) * dpr;
+      canvas.width = Math.round(1200 * scale); canvas.height = Math.round(900 * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      const clip = new Path2D(); parts.forEach((p) => clip.addPath(p.path));
+      ctx.clip(clip);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+    }
+    const toPt = (ev) => { const r = host.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / r.width) * 1200, y: ((ev.clientY - r.top) / r.height) * 900 }; };
+    function stroke(a, b) {
+      const c = brushColor();
+      ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 46;
+      ctx.beginPath();
+      if (a) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } else { ctx.arc(b.x, b.y, 23, 0, Math.PI * 2); ctx.fill(); }
+    }
+    host.addEventListener("pointerdown", (ev) => { if (busy) return; const p = toPt(ev); last.set(ev.pointerId, p); stroke(null, p); });
+    host.addEventListener("pointermove", (ev) => {
+      const a = last.get(ev.pointerId); if (!a || busy) return;
+      const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
+      let prev = a;
+      for (const e of evs.length ? evs : [ev]) { const p = toPt(e); stroke(prev, p); prev = p; }
+      last.set(ev.pointerId, prev);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((t) => host.addEventListener(t, (ev) => last.delete(ev.pointerId)));
+    async function check() {
+      if (busy || !canvas) return;
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const cov = samples.map((l) => l.filter(([x, y]) => data[(Math.floor(y * scale) * canvas.width + Math.floor(x * scale)) * 4 + 3] > 0).length / l.length);
+      if (cov.every((c) => c >= 0.75)) {
+        busy = true;
+        await wait(700);
+        canvas.classList.add("fading");
+        await wait(1300);
+        await nextAyah();
+        if (state.mode === "paint") build();
+      }
+    }
+    window.addEventListener("resize", () => { if (state.mode === "paint") build(); });
+    return { build, check };
+  })();
+
+  /* --- التبديل بين الألعاب --- */
+  function setMode(m) {
+    state.mode = m;
+    $("#scene").style.display = m === "cars" ? "" : "none";
+    Object.entries(boards).forEach(([k, el]) => (el.hidden = k !== m));
+    show("game");
+    requestAnimationFrame(() => {
+      if (m === "cars") { painter.resize(); resetCars(); }
+      if (m === "puzzle") buildPuzzle();
+      if (m === "shapes") buildShapes();
+      if (m === "paint") paintGame.build();
+      renderProgress(); showAyah(); ayahEl.classList.add("paused");
+    });
+  }
+  function showMenu() {
+    state.touches.clear(); pauseRecitation(); audio.halt();
+    state.mode = "menu";
+    show("menu");
+  }
+  document.querySelectorAll("#menu .card").forEach((b) => b.addEventListener("click", () => { audio.wake(); setMode(b.dataset.mode); }));
+  $("#homeBtn").addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("#homeBtn").addEventListener("click", showMenu);
+
+  // أيقونات قائمة الألعاب
+  $("#ic-cars").innerHTML = `${CAR_DEFS}<g transform="translate(8 10) scale(.46)"><path d="${VEHICLES[0].body}" fill="#E5484D"/>${VEHICLES[0].details}</g>`;
+  $("#ic-puzzle").innerHTML = `${CAR_DEFS}<g transform="translate(4 4) scale(.4)"><path d="${VEHICLES[1].body}" fill="#3E8EF7"/>${VEHICLES[1].top}</g>
+    <g transform="translate(150 105) scale(.55)">${WHEEL}</g><g transform="translate(60 112) scale(.55)">${WHEEL}</g>`;
+  $("#ic-shapes").innerHTML = `<rect x="20" y="76" width="160" height="56" rx="14" fill="#C98B5B" stroke="#2D3142" stroke-width="4"/>
+    <path d="${SHAPE.circle}" transform="translate(55 104) scale(.2)" fill="#4A3426"/><path d="${SHAPE.square}" transform="translate(100 104) scale(.2)" fill="#4A3426"/><path d="${SHAPE.triangle}" transform="translate(145 106) scale(.2)" fill="#4A3426"/>
+    <path d="${SHAPE.circle}" transform="translate(55 40) scale(.3)" fill="#E5484D" stroke="#2D3142" stroke-width="10"/>
+    <path d="${SHAPE.square}" transform="translate(100 36) scale(.3)" fill="#3E8EF7" stroke="#2D3142" stroke-width="10"/>
+    <path d="${SHAPE.triangle}" transform="translate(147 42) scale(.3)" fill="#F5C518" stroke="#2D3142" stroke-width="10"/>`;
+  $("#ic-paint").innerHTML = `<path d="${SHAPE.star}" transform="translate(60 70) scale(.55)" fill="#3FB68B" stroke="#2D3142" stroke-width="7"/>
+    <path d="${SHAPE.heart}" transform="translate(145 74) scale(.5)" fill="#fff" stroke="#2D3142" stroke-width="7"/>
+    <path d="M128 64 Q150 70 170 62" stroke="#EE7AB0" stroke-width="16" stroke-linecap="round" fill="none"/>`;
 
   /* ---------------- المؤقت والنوم ---------------- */
   let lastTick = performance.now();
@@ -567,7 +842,7 @@
     store.set(SLEEP_KEY, "1");
     const box = $("#sleepCars");
     box.innerHTML = "";
-    surah().ayat.slice(0, 4).forEach((a) => box.appendChild(makeCar(a.color, "sleeping")));
+    surah().ayat.slice(0, 4).forEach((a, i) => box.appendChild(makeCar(a.color, "sleeping", VEHICLES[i % VEHICLES.length])));
     show("sleep");
   }
 
@@ -576,8 +851,7 @@
     preloadSurah();
     state.activeMs = 0;
     state.phase = "play";
-    show("game");
-    requestAnimationFrame(() => { painter.resize(); renderProgress(); });
+    showMenu();
   }
 
   async function wakeUp() {
@@ -694,7 +968,7 @@
     audio.halt(); previewBtn = null;
     state.parentOpen = false;
     parent.hidden = true;
-    if (surahChanged) { resetSurah(); painter.clear(); resetCars(); preloadSurah(); }
+    if (surahChanged) { resetSurah(); painter.clear(); resetCars(); preloadSurah(); if (state.mode !== "menu") setMode(state.mode); }
     surahChanged = false;
     renderProgress();
   }
