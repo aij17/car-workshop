@@ -108,10 +108,10 @@
     "img": "Deer"
    },
    {
-    "name": "ضب",
-    "emoji": "🦎",
-    "say": "ضب",
-    "img": "Lizard"
+    "name": "سلحفاة",
+    "emoji": "🐢",
+    "say": "سلحفاة",
+    "img": "Turtle"
    },
    {
     "name": "ذيب",
@@ -162,11 +162,10 @@
     "realSound": "assets/sounds/s06.mp3"
    },
    {
-    "name": "دجاجة",
-    "emoji": "🐔",
-    "say": "دجاجة",
-    "img": "Chicken",
-    "realSound": "assets/sounds/s05.mp3"
+    "name": "صوص",
+    "emoji": "🐤",
+    "say": "صوص",
+    "img": "Baby chick"
    },
    {
     "name": "ديك",
@@ -408,10 +407,10 @@
    {
     "letter": "د",
     "name": "دال",
-    "word": "دجاجة",
-    "emoji": "🐔",
-    "say": "دال، دجاجة",
-    "img": "Chicken"
+    "word": "دب",
+    "emoji": "🐻",
+    "say": "دال، دب",
+    "img": "Bear"
    },
    {
     "letter": "ذ",
