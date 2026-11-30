@@ -582,3 +582,75 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .card .emo.letters { font-size: min(9vmin, 80px); }
 
 #ic-vehicles svg { width: 48%; height: auto; }
+
+/* ---------- صور 3D كرتونية ---------- */
+.pic3d { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; pointer-events: none; }
+.card .emo .pic3d { width: auto; height: 100%; max-width: 48%; }
+.card .emo:has(.pic3d:only-child) .pic3d { max-width: 80%; }
+.tile .sw { display: none; }
+.count .pic3d.mini { display: inline-block; width: min(7vmin, 60px); height: auto; }
+.pop-pic.small { width: min(26vmin, 220px); }
+.dhikr { font-family: "Amiri Quran", serif; font-size: clamp(30px, 6vmin, 60px); line-height: 2; color: #2D3142; margin-top: 1vmin; max-width: 80vw; }
+.pop-big:has(.dhikr) { font-size: inherit; }
+.learn-grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(24vmin, 210px), 1fr)); }
+.card[data-learn="adhkar"] { background: #EAF7EF; }
+/* البداية */
+.start-pics { display: flex; align-items: flex-end; justify-content: center; gap: 1.5vmin; height: 26vmin; margin: 1vh 0 4vh; }
+.start-pics .pic3d { width: auto; height: 70%; animation: bob 2.4s ease-in-out infinite; }
+.start-pics .pic3d:nth-child(2) { height: 100%; animation-delay: .4s; }
+.start-pics .pic3d:nth-child(3) { animation-delay: .8s; } .start-pics .pic3d:nth-child(4) { animation-delay: 1.2s; } .start-pics .pic3d:nth-child(5) { animation-delay: 1.6s; }
+.title { font-size: clamp(56px, 11vmin, 120px); color: #3E8EF7; text-shadow: 0 6px 0 #D6E8FF; }
+/* النوم */
+.sleep-pics { display: flex; align-items: flex-end; gap: 3vmin; height: 26vmin; }
+.sleep-pics .pic3d { width: auto; height: 80%; animation: breathe 4.5s ease-in-out infinite; }
+.sleep-pics .pic3d:nth-child(2) { height: 100%; animation-delay: 1.4s; }
+
+/* ---------- وين هو؟ ---------- */
+#quiz, #memory { background: linear-gradient(180deg, #E3F2FF 0%, #FFF6EA 100%); }
+.quiz-opts { display: flex; gap: 4vmin; justify-content: center; flex-wrap: wrap; }
+.qopt {
+  width: min(28vmin, 260px); aspect-ratio: 1; border: 0; border-radius: 36px; background: #fff; padding: 3vmin;
+  box-shadow: 0 8px 0 #DCE3EC, 0 14px 30px rgba(45,49,66,.12); cursor: pointer; transition: transform .2s ease;
+}
+.qopt.right { transform: scale(1.12); box-shadow: 0 0 0 8px #3FB68B, 0 14px 30px rgba(45,49,66,.12); }
+.qopt.wiggle { animation: nudge .5s ease; }
+.say-btn {
+  position: absolute; top: calc(var(--safe-t) + 14px); left: 50%; transform: translateX(-50%);
+  width: 110px; height: 110px; border-radius: 50%; border: 0; font-size: 56px; background: #fff;
+  box-shadow: 0 6px 0 #DCE3EC, 0 10px 20px rgba(45,49,66,.12); cursor: pointer;
+}
+/* ---------- الذاكرة ---------- */
+.mem-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 3vmin; width: min(90vw, 900px); }
+.mcard {
+  position: relative; aspect-ratio: 1; border: 0; border-radius: 28px; padding: 0; cursor: pointer; max-height: 36vh;
+  background: transparent; perspective: 800px;
+}
+.mcard > span {
+  position: absolute; inset: 0; border-radius: 28px; display: grid; place-items: center; padding: 14%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .45s ease;
+  box-shadow: 0 8px 0 #DCE3EC, 0 14px 24px rgba(45,49,66,.12);
+}
+.mcard .back { background: linear-gradient(135deg, #9B6BDF, #3E8EF7); }
+.mcard .back .pic3d { width: 50%; height: 50%; opacity: .9; }
+.mcard .front { background: #fff; transform: rotateY(180deg); }
+.mcard.up .back { transform: rotateY(180deg); }
+.mcard.up .front { transform: rotateY(360deg); }
+.mcard.matched .front { box-shadow: 0 0 0 7px #3FB68B, 0 14px 24px rgba(45,49,66,.12); }
+.card[data-play="quiz"] { background: #FFF6D9; } .card[data-play="memory"] { background: #F3EAFF; }
+/* ---------- التسجيل ---------- */
+.rec-list li { gap: 8px; }
+.rec-list .tx2 { flex: 1; font-size: 19px; }
+.rec-list button { width: 48px; height: 48px; font-size: 20px; }
+.rec-list button.rec-on { background: #E5484D; }
+.rec-list button.d { background: #9AA3AE; }
+.rec-list button[hidden] { display: none; }
+
+#menu { overflow-y: auto; touch-action: pan-y; justify-content: flex-start; padding-top: calc(var(--safe-t) + 90px); }
+.menu-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2vmin; }
+@media (orientation: portrait) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { padding: 1.6vmin 1vmin; font-size: clamp(17px, 2.6vmin, 28px); }
+.card svg, .card .emo { height: 13vh; max-height: 13vh; }
+
+.card .emo .pic3d { flex: 1 1 0; min-width: 0; max-width: 46%; height: auto; max-height: 100%; }
+.card .emo .pic3d:only-child { max-width: 70%; }
+.card .emo.letters { white-space: nowrap; font-size: min(6.5vmin, 56px); line-height: 1.6; }

@@ -9,3 +9,8 @@
 
 ---
 التلاوات من everyayah.com، والنص العثماني من Tanzil، وخط Amiri Quran برخصة OFL.
+
+## الحقوق
+- الرسومات: Microsoft Fluent Emoji 3D (MIT).
+- أصوات الحيوانات والمركبات: ويكيميديا كومنز، التفاصيل في assets/sounds/CREDITS.md.
+- أصوات الأسماء: صوت عربي مولّد (Microsoft Neural - حامد).

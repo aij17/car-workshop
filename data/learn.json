@@ -5,52 +5,62 @@
    {
     "name": "أحمر",
     "color": "#E5484D",
-    "say": "أحمر"
+    "say": "أحمر",
+    "img": "Red circle"
    },
    {
     "name": "أزرق",
     "color": "#3E8EF7",
-    "say": "أزرق"
+    "say": "أزرق",
+    "img": "Blue circle"
    },
    {
     "name": "أصفر",
     "color": "#F5C518",
-    "say": "أصفر"
+    "say": "أصفر",
+    "img": "Yellow circle"
    },
    {
     "name": "أسود",
     "color": "#22252C",
-    "say": "أسود"
+    "say": "أسود",
+    "img": "Black circle"
    },
    {
     "name": "أخضر",
     "color": "#3FB68B",
-    "say": "أخضر"
+    "say": "أخضر",
+    "img": "Green circle"
    },
    {
     "name": "أبيض",
     "color": "#FFFFFF",
-    "say": "أبيض"
+    "say": "أبيض",
+    "img": "White circle"
    },
    {
     "name": "برتقالي",
     "color": "#F08C3A",
-    "say": "برتقالي"
+    "say": "برتقالي",
+    "img": "Orange circle"
    },
    {
     "name": "بنفسجي",
     "color": "#9B6BDF",
-    "say": "بنفسجي"
+    "say": "بنفسجي",
+    "img": "Purple circle"
    },
    {
     "name": "وردي",
     "color": "#EE7AB0",
-    "say": "وردي"
+    "say": "وردي",
+    "img": "Pink heart"
    },
    {
     "name": "بني",
     "color": "#9A6B45",
-    "say": "بني"
+    "say": "بني",
+    "img": "Brown circle"
    }
   ]
  },
@@ -61,109 +71,122 @@
     "name": "جمل",
     "emoji": "🐪",
     "say": "جمل",
-    "sound": "أووووغ، أووووغ"
+    "img": "Camel"
    },
    {
     "name": "صقر",
     "emoji": "🦅",
     "say": "صقر",
-    "sound": "كيييي، كيييي"
+    "img": "Eagle",
+    "realSound": "assets/sounds/s12.mp3"
    },
    {
     "name": "حصان",
     "emoji": "🐴",
     "say": "حصان",
-    "sound": "هيهيهيهييي"
+    "img": "Horse",
+    "realSound": "assets/sounds/s09.mp3"
    },
    {
     "name": "خروف",
     "emoji": "🐑",
     "say": "خروف",
-    "sound": "مااااع، مااااع"
+    "img": "Ewe",
+    "realSound": "assets/sounds/s07.mp3"
    },
    {
     "name": "ماعز",
     "emoji": "🐐",
     "say": "ماعز",
-    "sound": "مييييع، مييييع"
+    "img": "Goat",
+    "realSound": "assets/sounds/s08.mp3"
    },
    {
     "name": "غزال",
     "emoji": "🦌",
     "say": "غزال",
-    "sound": "إيييب، إيييب"
+    "img": "Deer"
    },
    {
     "name": "ضب",
     "emoji": "🦎",
     "say": "ضب",
-    "sound": "تسسسس"
+    "img": "Lizard"
    },
    {
     "name": "ذيب",
     "emoji": "🐺",
     "say": "ذيب",
-    "sound": "أوووووووو"
+    "img": "Wolf",
+    "realSound": "assets/sounds/s10.mp3"
    },
    {
     "name": "ثعلب",
     "emoji": "🦊",
     "say": "ثعلب",
-    "sound": "ياب، ياب، ياب"
+    "img": "Fox",
+    "realSound": "assets/sounds/s11.mp3"
    },
    {
     "name": "أسد",
     "emoji": "🦁",
     "say": "أسد",
-    "sound": "رااااااار"
+    "img": "Lion",
+    "realSound": "assets/sounds/s00.mp3"
    },
    {
     "name": "زرافة",
     "emoji": "🦒",
     "say": "زرافة",
-    "sound": "مممممم"
+    "img": "Giraffe"
    },
    {
     "name": "قطة",
     "emoji": "🐱",
     "say": "قطة",
-    "sound": "مياو، مياو"
+    "img": "Cat",
+    "realSound": "assets/sounds/s01.mp3"
    },
    {
     "name": "كلب",
     "emoji": "🐶",
     "say": "كلب",
-    "sound": "هاو، هاو"
+    "img": "Dog",
+    "realSound": "assets/sounds/s02.mp3"
    },
    {
     "name": "حمامة",
     "emoji": "🕊️",
     "say": "حمامة",
-    "sound": "كوكوووو، كوكوووو"
+    "img": "Dove",
+    "realSound": "assets/sounds/s06.mp3"
    },
    {
     "name": "دجاجة",
     "emoji": "🐔",
     "say": "دجاجة",
-    "sound": "كاك، كاك، كاك"
+    "img": "Chicken",
+    "realSound": "assets/sounds/s05.mp3"
    },
    {
     "name": "ديك",
     "emoji": "🐓",
     "say": "ديك",
-    "sound": "كوكوكوكووووو"
+    "img": "Rooster",
+    "realSound": "assets/sounds/s04.mp3"
    },
    {
     "name": "أرنب",
     "emoji": "🐰",
     "say": "أرنب",
-    "sound": "نيم، نيم، نيم"
+    "img": "Rabbit"
    },
    {
     "name": "بقرة",
     "emoji": "🐄",
     "say": "بقرة",
-    "sound": "موووووو"
+    "img": "Cow",
+    "realSound": "assets/sounds/s03.mp3"
    }
   ]
  },
@@ -173,47 +196,52 @@
    {
     "name": "الدفاع المدني",
     "say": "الدفاع المدني",
-    "sound": "وي وو، وي وو، وي وو"
+    "img": "Fire engine",
+    "realSound": "assets/sounds/s15.mp3"
    },
    {
     "name": "إسعاف",
     "say": "إسعاف",
-    "sound": "وي وو، وي وو"
+    "img": "Ambulance",
+    "realSound": "assets/sounds/s13.mp3"
    },
    {
     "name": "شرطة",
     "say": "شرطة",
-    "sound": "وي وي وي وي"
+    "img": "Police car",
+    "realSound": "assets/sounds/s14.mp3"
    },
    {
-    "name": "شيول",
-    "say": "شيول",
-    "sound": "برررررر، برررر"
+    "name": "تراكتور",
+    "say": "تراكتور",
+    "img": "Tractor"
    },
    {
     "name": "تريلر",
     "say": "تريلر",
-    "sound": "بيييب، بيييب"
+    "img": "Articulated lorry"
    },
    {
     "name": "سيارة صغيرة",
     "say": "سيارة صغيرة",
-    "sound": "بيب، بيب"
+    "img": "Automobile",
+    "realSound": "assets/sounds/s17.mp3"
    },
    {
     "name": "جيب",
     "say": "جيب",
-    "sound": "فرررررم، فرررم"
+    "img": "Sport utility vehicle"
    },
    {
     "name": "سيكل",
     "say": "سيكل",
-    "sound": "ترن، ترن"
+    "img": "Bicycle",
+    "realSound": "assets/sounds/s16.mp3"
    },
    {
     "name": "دباب",
     "say": "دباب",
-    "sound": "فرررررررم"
+    "img": "Motorcycle"
    }
   ]
  },
@@ -223,82 +251,98 @@
    {
     "name": "شمس",
     "emoji": "☀️",
-    "say": "شمس"
+    "say": "شمس",
+    "img": "Sun with face"
    },
    {
     "name": "قمر",
     "emoji": "🌙",
-    "say": "قمر"
+    "say": "قمر",
+    "img": "Crescent moon"
    },
    {
     "name": "نجمة",
     "emoji": "⭐",
-    "say": "نجمة"
+    "say": "نجمة",
+    "img": "Star"
    },
    {
     "name": "نجوم",
     "emoji": "✨",
-    "say": "نجوم"
+    "say": "نجوم",
+    "img": "Glowing star"
    },
    {
     "name": "غيمة",
     "emoji": "☁️",
-    "say": "غيمة"
+    "say": "غيمة",
+    "img": "Cloud"
    },
    {
     "name": "مطر",
     "emoji": "🌧️",
-    "say": "مطر"
+    "say": "مطر",
+    "img": "Cloud with rain"
    },
    {
     "name": "قوس قزح",
     "emoji": "🌈",
-    "say": "قوس قزح"
+    "say": "قوس قزح",
+    "img": "Rainbow"
    },
    {
     "name": "برق",
     "emoji": "⚡",
-    "say": "برق"
+    "say": "برق",
+    "img": "High voltage"
    },
    {
     "name": "نخلة",
     "emoji": "🌴",
-    "say": "نخلة"
+    "say": "نخلة",
+    "img": "Palm tree"
    },
    {
     "name": "شجرة",
     "emoji": "🌳",
-    "say": "شجرة"
+    "say": "شجرة",
+    "img": "Deciduous tree"
    },
    {
     "name": "وردة",
     "emoji": "🌸",
-    "say": "وردة"
+    "say": "وردة",
+    "img": "Rose"
    },
    {
     "name": "بحر",
     "emoji": "🌊",
-    "say": "بحر"
+    "say": "بحر",
+    "img": "Water wave"
    },
    {
     "name": "جبل",
     "emoji": "⛰️",
-    "say": "جبل"
+    "say": "جبل",
+    "img": "Snow-capped mountain"
    },
    {
     "name": "صحراء",
     "emoji": "🏜️",
-    "say": "صحراء"
+    "say": "صحراء",
+    "img": "Desert"
    },
    {
     "name": "ثلج",
     "emoji": "❄️",
-    "say": "ثلج"
+    "say": "ثلج",
+    "img": "Snowflake"
    },
    {
     "name": "الأرض",
     "emoji": "🌍",
-    "say": "الأرض"
+    "say": "الأرض",
+    "img": "Globe showing europe-africa"
    }
   ]
  },
@@ -310,196 +354,224 @@
     "name": "ألِف",
     "word": "أسد",
     "emoji": "🦁",
-    "say": "ألِف، أسد"
+    "say": "ألِف، أسد",
+    "img": "Lion"
    },
    {
     "letter": "ب",
     "name": "باء",
     "word": "بطة",
     "emoji": "🦆",
-    "say": "باء، بطة"
+    "say": "باء، بطة",
+    "img": "Duck"
    },
    {
     "letter": "ت",
     "name": "تاء",
     "word": "تفاحة",
     "emoji": "🍎",
-    "say": "تاء، تفاحة"
+    "say": "تاء، تفاحة",
+    "img": "Red apple"
    },
    {
     "letter": "ث",
     "name": "ثاء",
     "word": "ثعلب",
     "emoji": "🦊",
-    "say": "ثاء، ثعلب"
+    "say": "ثاء، ثعلب",
+    "img": "Fox"
    },
    {
     "letter": "ج",
     "name": "جيم",
     "word": "جمل",
     "emoji": "🐪",
-    "say": "جيم، جمل"
+    "say": "جيم، جمل",
+    "img": "Camel"
    },
    {
     "letter": "ح",
     "name": "حاء",
     "word": "حصان",
     "emoji": "🐴",
-    "say": "حاء، حصان"
+    "say": "حاء، حصان",
+    "img": "Horse"
    },
    {
     "letter": "خ",
     "name": "خاء",
     "word": "خروف",
     "emoji": "🐑",
-    "say": "خاء، خروف"
+    "say": "خاء، خروف",
+    "img": "Ewe"
    },
    {
     "letter": "د",
     "name": "دال",
     "word": "دجاجة",
     "emoji": "🐔",
-    "say": "دال، دجاجة"
+    "say": "دال، دجاجة",
+    "img": "Chicken"
    },
    {
     "letter": "ذ",
     "name": "ذال",
     "word": "ذيب",
     "emoji": "🐺",
-    "say": "ذال، ذيب"
+    "say": "ذال، ذيب",
+    "img": "Wolf"
    },
    {
     "letter": "ر",
     "name": "راء",
-    "word": "رمّانة",
-    "emoji": "🍑",
-    "say": "راء، رمّانة"
+    "word": "ريشة",
+    "emoji": "🪶",
+    "say": "راء، ريشة",
+    "img": "Feather"
    },
    {
     "letter": "ز",
     "name": "زاي",
     "word": "زرافة",
     "emoji": "🦒",
-    "say": "زاي، زرافة"
+    "say": "زاي، زرافة",
+    "img": "Giraffe"
    },
    {
     "letter": "س",
     "name": "سين",
     "word": "سمكة",
     "emoji": "🐟",
-    "say": "سين، سمكة"
+    "say": "سين، سمكة",
+    "img": "Fish"
    },
    {
     "letter": "ش",
     "name": "شين",
     "word": "شمس",
     "emoji": "☀️",
-    "say": "شين، شمس"
+    "say": "شين، شمس",
+    "img": "Sun with face"
    },
    {
     "letter": "ص",
     "name": "صاد",
     "word": "صقر",
     "emoji": "🦅",
-    "say": "صاد، صقر"
+    "say": "صاد، صقر",
+    "img": "Eagle"
    },
    {
     "letter": "ض",
     "name": "ضاد",
     "word": "ضفدع",
     "emoji": "🐸",
-    "say": "ضاد، ضفدع"
+    "say": "ضاد، ضفدع",
+    "img": "Frog"
    },
    {
     "letter": "ط",
     "name": "طاء",
     "word": "طائرة",
     "emoji": "✈️",
-    "say": "طاء، طائرة"
+    "say": "طاء، طائرة",
+    "img": "Airplane"
    },
    {
     "letter": "ظ",
     "name": "ظاء",
     "word": "ظرف",
     "emoji": "✉️",
-    "say": "ظاء، ظرف"
+    "say": "ظاء، ظرف",
+    "img": "Envelope"
    },
    {
     "letter": "ع",
     "name": "عين",
     "word": "عنب",
     "emoji": "🍇",
-    "say": "عين، عنب"
+    "say": "عين، عنب",
+    "img": "Grapes"
    },
    {
     "letter": "غ",
     "name": "غين",
     "word": "غيمة",
     "emoji": "☁️",
-    "say": "غين، غيمة"
+    "say": "غين، غيمة",
+    "img": "Cloud"
    },
    {
     "letter": "ف",
     "name": "فاء",
     "word": "فيل",
     "emoji": "🐘",
-    "say": "فاء، فيل"
+    "say": "فاء، فيل",
+    "img": "Elephant"
    },
    {
     "letter": "ق",
     "name": "قاف",
     "word": "قطة",
     "emoji": "🐱",
-    "say": "قاف، قطة"
+    "say": "قاف، قطة",
+    "img": "Cat"
    },
    {
     "letter": "ك",
     "name": "كاف",
     "word": "كلب",
     "emoji": "🐶",
-    "say": "كاف، كلب"
+    "say": "كاف، كلب",
+    "img": "Dog"
    },
    {
     "letter": "ل",
     "name": "لام",
     "word": "ليمون",
     "emoji": "🍋",
-    "say": "لام، ليمون"
+    "say": "لام، ليمون",
+    "img": "Lemon"
    },
    {
     "letter": "م",
     "name": "ميم",
     "word": "موز",
     "emoji": "🍌",
-    "say": "ميم، موز"
+    "say": "ميم، موز",
+    "img": "Banana"
    },
    {
     "letter": "ن",
     "name": "نون",
     "word": "نحلة",
     "emoji": "🐝",
-    "say": "نون، نحلة"
+    "say": "نون، نحلة",
+    "img": "Honeybee"
    },
    {
     "letter": "هـ",
     "name": "هاء",
     "word": "هدية",
     "emoji": "🎁",
-    "say": "هاء، هدية"
+    "say": "هاء، هدية",
+    "img": "Wrapped gift"
    },
    {
     "letter": "و",
     "name": "واو",
     "word": "وردة",
     "emoji": "🌹",
-    "say": "واو، وردة"
+    "say": "واو، وردة",
+    "img": "Rose"
    },
    {
     "letter": "ي",
     "name": "ياء",
     "word": "يد",
     "emoji": "✋",
-    "say": "ياء، يد"
+    "say": "ياء، يد",
+    "img": "Raised hand"
    }
   ]
  },
@@ -565,6 +637,83 @@
     "name": "عشرة",
     "emoji": "🌟",
     "say": "عشرة"
+   }
+  ]
+ },
+ "adhkar": {
+  "title": "أذكاري",
+  "items": [
+   {
+    "name": "قبل الأكل",
+    "say": "بسم الله",
+    "text": "بِسْمِ اللَّهِ",
+    "img": "Fork and knife with plate"
+   },
+   {
+    "name": "بعد الأكل",
+    "say": "الحمد لله",
+    "text": "الْحَمْدُ لِلَّهِ",
+    "img": "Bowl with spoon"
+   },
+   {
+    "name": "قبل النوم",
+    "say": "باسمك اللهم أموت وأحيا",
+    "text": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+    "img": "Bed"
+   },
+   {
+    "name": "إذا صحيت",
+    "say": "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور",
+    "text": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+    "img": "Sunrise"
+   },
+   {
+    "name": "السلام",
+    "say": "السلام عليكم ورحمة الله وبركاته",
+    "text": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+    "img": "Handshake"
+   },
+   {
+    "name": "سبحان الله",
+    "say": "سبحان الله",
+    "text": "سُبْحَانَ اللَّهِ",
+    "img": "Sparkles"
+   },
+   {
+    "name": "الحمد لله",
+    "say": "الحمد لله",
+    "text": "الْحَمْدُ لِلَّهِ",
+    "img": "Smiling face with smiling eyes"
+   },
+   {
+    "name": "لا إله إلا الله",
+    "say": "لا إله إلا الله",
+    "text": "لَا إِلَهَ إِلَّا اللَّهُ",
+    "img": "Green heart"
+   },
+   {
+    "name": "الله أكبر",
+    "say": "الله أكبر",
+    "text": "اللَّهُ أَكْبَرُ",
+    "img": "Mosque"
+   },
+   {
+    "name": "أستغفر الله",
+    "say": "أستغفر الله",
+    "text": "أَسْتَغْفِرُ اللَّهَ",
+    "img": "Two hearts"
+   },
+   {
+    "name": "الصلاة على النبي",
+    "say": "اللهم صل وسلم على نبينا محمد",
+    "text": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    "img": "Open book"
+   },
+   {
+    "name": "شكراً",
+    "say": "جزاك الله خيراً",
+    "text": "جَزَاكَ اللَّهُ خَيْرًا",
+    "img": "Red heart"
    }
   ]
  }

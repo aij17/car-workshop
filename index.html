@@ -21,7 +21,7 @@
   <!-- شاشة البداية: زر كبير يفك حجب الصوت في Safari -->
   <section id="start" class="screen active" aria-label="البداية">
     <h1 class="title">روضتي</h1>
-    <div class="start-car" data-car="#FFFFFF"></div>
+    <div id="startPics" class="start-pics" aria-hidden="true"></div>
     <button id="startBtn" class="start-btn" type="button" aria-label="ابدأ">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 26 L76 50 L36 74 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>
       <span>ابدأ</span>
@@ -32,13 +32,16 @@
   <section id="menu" class="screen" aria-label="اختيار اللعبة">
     <div class="menu-grid">
       <button class="card" data-mode="cars" type="button"><svg viewBox="0 0 200 140" id="ic-cars"></svg><span>لوّن السيارة</span></button>
-      <button class="card" data-mode="puzzle" type="button"><svg viewBox="0 0 200 140" id="ic-puzzle"></svg><span>ركّب السيارة</span></button>
+      <button class="card" data-mode="puzzle" type="button"><b class="emo"></b><span>ركّب السيارة</span></button>
       <button class="card" data-mode="shapes" type="button"><svg viewBox="0 0 200 140" id="ic-shapes"></svg><span>صندوق الأشكال</span></button>
-      <button class="card" data-mode="paint" type="button"><svg viewBox="0 0 200 140" id="ic-paint"></svg><span>لوّن الأشكال</span></button>
+      <button class="card" data-mode="paint" type="button"><b class="emo"></b><span>لوّن الأشكال</span></button>
+      <button class="card" data-play="quiz" type="button"><b class="emo"></b><span>وين هو؟</span></button>
+      <button class="card" data-play="memory" type="button"><b class="emo"></b><span>لعبة الذاكرة</span></button>
       <button class="card" data-learn="colors" type="button"><b class="emo">🔴🟡🔵</b><span>الألوان</span></button>
       <button class="card" data-learn="animals" type="button"><b class="emo">🦁🐪</b><span>الحيوانات</span></button>
       <button class="card" data-learn="vehicles" type="button"><b class="emo" id="ic-vehicles"></b><span>المركبات</span></button>
       <button class="card" data-learn="sky" type="button"><b class="emo">☀️🌙⭐</b><span>السماء</span></button>
+      <button class="card" data-learn="adhkar" type="button"><b class="emo"></b><span>أذكاري</span></button>
       <button class="card" data-learn="letters" type="button"><b class="emo letters">أ ب ت</b><span>الحروف</span></button>
       <button class="card" data-learn="numbers" type="button"><b class="emo letters">١ ٢ ٣</b><span>الأرقام</span></button>
     </div>
@@ -50,6 +53,19 @@
     <h2 id="learnTitle" class="learn-title"></h2>
     <div id="learnGrid" class="learn-grid"></div>
     <div id="learnPop" class="learn-pop" hidden><div class="pop-card"><div class="pop-big"></div><div class="pop-word"></div></div></div>
+  </section>
+
+  <!-- لعبة "وين؟" -->
+  <section id="quiz" class="screen" aria-label="وين هو؟">
+    <button class="home-btn home2" type="button" aria-label="الألعاب">🏠</button>
+    <button id="quizSay" class="say-btn" type="button" aria-label="اسمع السؤال">🔊</button>
+    <div id="quizOpts" class="quiz-opts"></div>
+  </section>
+
+  <!-- لعبة الذاكرة -->
+  <section id="memory" class="screen" aria-label="لعبة الذاكرة">
+    <button class="home-btn home2" type="button" aria-label="الألعاب">🏠</button>
+    <div id="memGrid" class="mem-grid"></div>
   </section>
 
   <!-- شاشة اللعب -->
@@ -70,8 +86,8 @@
   <section id="sleep" class="screen" aria-label="وقت النوم">
     <div class="moon" aria-hidden="true"></div>
     <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="sleep-text">السيارات راحت تنام 😴</p>
-    <div id="sleepCars" class="sleep-cars"></div>
+    <p class="sleep-text">وقت النوم… تصبحين على خير 😴</p>
+    <div id="sleepPics" class="sleep-pics" aria-hidden="true"></div>
     <div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div>
   </section>
 
@@ -113,6 +129,13 @@
       <div class="p-section">
         <h3>معاينة الآيات</h3>
         <ol id="pPreview" class="preview"></ol>
+      </div>
+
+      <div class="p-section">
+        <h3>سجّلي الأسماء بصوتك 🎙️</h3>
+        <p class="p-note">اضغطي 🎙️ وقولي الكلمة ثم اضغطي ⏹. صوتك يُحفظ على الآيباد فقط، ويُستخدم بدل الصوت الجاهز.</p>
+        <div id="pRecKinds" class="seg"></div>
+        <ol id="pRecList" class="preview rec-list"></ol>
       </div>
 
       <div class="p-actions">

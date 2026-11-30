@@ -136,11 +136,18 @@
     },
 
     // يشغّل من موضع معيّن؛ onEnd يُستدعى فقط عند انتهاء المقطع طبيعياً
-    start(buf, offset, onEnd) {
+    start(buf, offset, onEnd, maxSec) {
       this.halt();
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
-      src.connect(this.ctx.destination);
+      const g = this.ctx.createGain();
+      src.connect(g).connect(this.ctx.destination);
+      if (maxSec && buf.duration - offset > maxSec) {
+        const t = this.ctx.currentTime;
+        g.gain.setValueAtTime(1, t + maxSec - 0.8);
+        g.gain.linearRampToValueAtTime(0.0001, t + maxSec);
+        src.stop(t + maxSec);
+      }
       src.onended = () => { if (this.src === src) { this.src = null; onEnd(); } };
       this.src = src;
       src.startedAt = this.ctx.currentTime - offset;
@@ -177,7 +184,7 @@
     gapTimer: null,
   };
 
-  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), game: $("#game"), sleep: $("#sleep") };
+  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), quiz: $("#quiz"), memory: $("#memory"), game: $("#game"), sleep: $("#sleep") };
   const show = (name) => Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
 
   const ayahEl = $("#ayah");
@@ -817,17 +824,11 @@
 
   // أيقونات قائمة الألعاب
   $("#ic-cars").innerHTML = `${CAR_DEFS}<g transform="translate(8 10) scale(.46)"><path d="${VEHICLES[0].body}" fill="#E5484D"/>${VEHICLES[0].details}</g>`;
-  $("#ic-puzzle").innerHTML = `${CAR_DEFS}<g transform="translate(4 4) scale(.4)"><path d="${VEHICLES[1].body}" fill="#3E8EF7"/>${VEHICLES[1].top}</g>
-    <g transform="translate(150 105) scale(.55)">${WHEEL}</g><g transform="translate(60 112) scale(.55)">${WHEEL}</g>`;
   $("#ic-shapes").innerHTML = `<rect x="20" y="76" width="160" height="56" rx="14" fill="#C98B5B" stroke="#2D3142" stroke-width="4"/>
     <path d="${SHAPE.circle}" transform="translate(55 104) scale(.2)" fill="#4A3426"/><path d="${SHAPE.square}" transform="translate(100 104) scale(.2)" fill="#4A3426"/><path d="${SHAPE.triangle}" transform="translate(145 106) scale(.2)" fill="#4A3426"/>
     <path d="${SHAPE.circle}" transform="translate(55 40) scale(.3)" fill="#E5484D" stroke="#2D3142" stroke-width="10"/>
     <path d="${SHAPE.square}" transform="translate(100 36) scale(.3)" fill="#3E8EF7" stroke="#2D3142" stroke-width="10"/>
     <path d="${SHAPE.triangle}" transform="translate(147 42) scale(.3)" fill="#F5C518" stroke="#2D3142" stroke-width="10"/>`;
-  // أيقونة المركبات تُرسم بعد تعريف الرسومات
-  $("#ic-paint").innerHTML = `<path d="${SHAPE.star}" transform="translate(60 70) scale(.55)" fill="#3FB68B" stroke="#2D3142" stroke-width="7"/>
-    <path d="${SHAPE.heart}" transform="translate(145 74) scale(.5)" fill="#fff" stroke="#2D3142" stroke-width="7"/>
-    <path d="M128 64 Q150 70 170 62" stroke="#EE7AB0" stroke-width="16" stroke-linecap="round" fill="none"/>`;
 
   /* ================= التعلّم: ألوان، حيوانات، حروف، أرقام =================
      الاسم يُنطق بصوت الآيباد العربي المدمج (يعمل بدون إنترنت). */
@@ -1094,36 +1095,45 @@
     u.lang = "ar-SA"; u.rate = 0.8;
     speechSynthesis.speak(u);
   }
+  // صور كرتونية جاهزة (Microsoft Fluent Emoji 3D — MIT)
+  const imgSlug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const imgSrc = (n) => {
+    const p = `assets/img/${imgSlug(n)}.webp`;
+    return EMBED && EMBED.images && EMBED.images[p] ? "data:image/webp;base64," + EMBED.images[p] : p;
+  };
+  const img = (n, cls = "") => `<img class="pic3d ${cls}" src="${imgSrc(n)}" alt="" draggable="false">`;
+
   let sayToken = 0;
   async function sayItem(kind, i, it) {
     const token = ++sayToken;
     if (!audio.ctx) await audio.unlock();
     audio.wake();
-    const playOnce = (url) => audio.load(url).then((buf) => new Promise((res) => {
+    const play = (url, maxSec) => audio.load(url).then((buf) => new Promise((res) => {
       if (token !== sayToken) return res();
-      audio.start(buf, 0, res);
+      audio.start(buf, 0, res, maxSec);
     }));
-    try { await playOnce(voiceUrl(kind, i)); } catch (_) { ttsFallback(it.say); return; }
-    if (it.sound && token === sayToken) {
-      await wait(250);
-      if (token === sayToken) { try { await playOnce(voiceUrl(kind, i, true)); } catch (_) {} }
+    try { await play(nameUrl(kind, i)); } catch (_) { ttsFallback(it.say); return; }
+    // الصوت الحقيقي للحيوان أو المركبة (أول ٥ ثوانٍ بتلاشي هادئ)
+    if (it.realSound && token === sayToken) {
+      await wait(300);
+      if (token === sayToken) { try { await play(it.realSound, 5); } catch (_) {} }
     }
   }
 
   const learnPop = $("#learnPop");
   let popTimer = null;
-  function pop(bigHtml, word) {
+  function pop(bigHtml, word, ms = 3600) {
     learnPop.querySelector(".pop-big").innerHTML = bigHtml;
     learnPop.querySelector(".pop-word").textContent = word;
     learnPop.hidden = false;
     const card = learnPop.querySelector(".pop-card");
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     clearTimeout(popTimer);
-    popTimer = setTimeout(() => (learnPop.hidden = true), 3200);
+    popTimer = setTimeout(() => (learnPop.hidden = true), ms);
   }
   learnPop.addEventListener("click", () => { learnPop.hidden = true; });
 
-  const pic = (name, emoji) => art(name) || `<span class="big">${emoji || ""}</span>`;
+  const pic = (it) => (it.img ? img(it.img) : `<span class="big">${it.emoji || ""}</span>`);
 
   function showLearn(kind) {
     if (!LEARN) return;
@@ -1133,35 +1143,232 @@
     $("#learnTitle").textContent = L.title;
     const grid = $("#learnGrid");
     grid.innerHTML = "";
+    grid.classList.toggle("wide", kind === "adhkar");
     L.items.forEach((it, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tile";
-      let big, word;
-      if (kind === "colors") {
-        b.innerHTML = `<span class="sw" style="background:${it.color}"></span><span class="nm">${it.name}</span>`;
-        big = `<div class="sw" style="background:${it.color}"></div>`; word = it.name;
-      } else if (kind === "letters") {
-        b.innerHTML = `<span class="lt">${it.letter}</span><span class="ex">${art(it.word) ? `<span class="mini">${art(it.word)}</span>` : it.emoji}</span>`;
-        big = `<div class="letter-row"><span>${it.letter}</span><span class="pop-pic">${pic(it.word, it.emoji)}</span></div>`;
+      let big, word, ms = 3600;
+      if (kind === "letters") {
+        b.innerHTML = `<span class="lt">${it.letter}</span><span class="ex">${pic(it)}</span>`;
+        big = `<div class="letter-row"><span>${it.letter}</span><span class="pop-pic">${pic(it)}</span></div>`;
         word = `${it.name} — ${it.word}`;
       } else if (kind === "numbers") {
         b.innerHTML = `<span class="lt">${toArabicDigits(it.n)}</span><span class="nm">${it.n}</span>`;
-        big = `${toArabicDigits(it.n)}<div class="count">${`<span class="mini">${art("نجمة")}</span>`.repeat(it.n)}</div>`;
+        big = `${toArabicDigits(it.n)}<div class="count">${img("Star", "mini").repeat(it.n)}</div>`;
         word = it.name;
+      } else if (kind === "adhkar") {
+        b.innerHTML = `<span class="pic">${pic(it)}</span><span class="nm">${it.name}</span>`;
+        big = `<div class="pop-pic small">${pic(it)}</div><div class="dhikr">${it.text}</div>`;
+        word = it.name; ms = 6000;
       } else {
-        b.innerHTML = `<span class="pic">${pic(it.name, it.emoji)}</span><span class="nm">${it.name}</span>`;
-        big = `<div class="pop-pic">${pic(it.name, it.emoji)}</div>`; word = it.name;
+        b.innerHTML = `<span class="pic">${pic(it)}</span><span class="nm">${it.name}</span>`;
+        big = `<div class="pop-pic">${pic(it)}</div>`; word = it.name;
+        if (it.realSound) ms = 6500;
       }
-      b.addEventListener("click", () => { pop(big, word); sayItem(kind, i, it); });
+      b.addEventListener("click", () => { pop(big, word, ms); sayItem(kind, i, it); });
       grid.appendChild(b);
     });
     show("learn");
     $("#learn").scrollTop = 0;
   }
   document.querySelectorAll("#menu .card[data-learn]").forEach((b) => b.addEventListener("click", () => showLearn(b.dataset.learn)));
-  $("#ic-vehicles").innerHTML = art("إسعاف") + art("الدفاع المدني");
-  document.querySelector('.card[data-learn="animals"] .emo').innerHTML = art("أسد") + art("جمل");
-  document.querySelector('.card[data-learn="sky"] .emo').innerHTML = art("شمس") + art("قمر");
+
+  // صور قائمة الألعاب وشاشة البداية والنوم
+  const setPics = (sel, names) => { const el = document.querySelector(sel); if (el) el.innerHTML = names.map((n) => img(n)).join(""); };
+  setPics('.card[data-learn="colors"] .emo', ["Red circle", "Yellow circle", "Blue circle"]);
+  setPics('.card[data-learn="animals"] .emo', ["Lion", "Camel"]);
+  setPics('.card[data-learn="vehicles"] .emo', ["Fire engine", "Ambulance"]);
+  setPics('.card[data-learn="sky"] .emo', ["Sun with face", "Crescent moon"]);
+  setPics('.card[data-learn="adhkar"] .emo', ["Mosque"]);
+  setPics('.card[data-mode="paint"] .emo', ["Artist palette"]);
+  setPics('.card[data-mode="puzzle"] .emo', ["Puzzle piece", "Automobile"]);
+  setPics("#startPics", ["Lion", "Sun with face", "Fire engine", "Rainbow", "Cat"]);
+  setPics("#sleepPics", ["Crescent moon", "Sleeping face", "Teddy bear"]);
+
+  /* ================= تسجيل صوت الأم (يُحفظ على الجهاز فقط) ================= */
+  const rec = { db: null, map: new Map() };
+  function openDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("rawdati", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("voices");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function recLoad() {
+    try {
+      rec.db = await openDB();
+      const req = rec.db.transaction("voices").objectStore("voices").openCursor();
+      req.onsuccess = () => { const c = req.result; if (c) { rec.map.set(c.key, URL.createObjectURL(c.value)); c.continue(); } };
+    } catch (_) {}
+  }
+  async function recPut(key, blob) {
+    if (!rec.db) return;
+    const tx = rec.db.transaction("voices", "readwrite");
+    if (blob) tx.objectStore("voices").put(blob, key); else tx.objectStore("voices").delete(key);
+    await new Promise((r) => (tx.oncomplete = r));
+    if (rec.map.has(key)) URL.revokeObjectURL(rec.map.get(key));
+    if (blob) rec.map.set(key, URL.createObjectURL(blob)); else rec.map.delete(key);
+  }
+  recLoad();
+  const nameUrl = (kind, i) => rec.map.get(`${kind}-${i}`) || voiceUrl(kind, i);
+
+  let recorder = null, recKey = null;
+  async function toggleRecord(key, btn) {
+    if (recorder) { recorder.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      recorder = new MediaRecorder(stream);
+      recKey = key;
+      recorder.ondataavailable = (e) => chunks.push(e.data);
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        await recPut(recKey, new Blob(chunks, { type: recorder.mimeType || "audio/mp4" }));
+        recorder = null;
+        renderRecList();
+      };
+      recorder.start();
+      btn.textContent = "⏹"; btn.classList.add("rec-on");
+    } catch (_) {
+      alert("ما قدرت أفتح المايكروفون. افتحي اللعبة من الرابط (مو من الملف) واسمحي بالمايكروفون.");
+    }
+  }
+  let recKind = "animals";
+  function renderRecList() {
+    const box = $("#pRecKinds");
+    if (!box || !LEARN) return;
+    segButtons(box, Object.entries(LEARN).map(([k, d]) => ({ k, label: d.title })), (it) => it.k === recKind, (it) => { recKind = it.k; });
+    const list = $("#pRecList");
+    list.innerHTML = "";
+    LEARN[recKind].items.forEach((it, i) => {
+      const key = `${recKind}-${i}`;
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="tx2"></span><button type="button" class="r">🎙️</button><button type="button" class="p">▶</button><button type="button" class="d">✖</button>`;
+      li.querySelector(".tx2").textContent = it.say + (rec.map.has(key) ? "  ✓" : "");
+      li.querySelector(".r").addEventListener("click", (e) => toggleRecord(key, e.currentTarget));
+      li.querySelector(".p").addEventListener("click", () => sayItem(recKind, i, { ...it, realSound: null }));
+      const d = li.querySelector(".d");
+      d.hidden = !rec.map.has(key);
+      d.addEventListener("click", async () => { await recPut(key, null); renderRecList(); });
+      list.appendChild(li);
+    });
+  }
+
+  /* ================= لعبة "وين؟" ================= */
+  const quiz = { kind: null, target: -1, opts: [], busy: false, round: 0 };
+  const QUIZ_KINDS = ["colors", "animals", "vehicles"];
+  function playUrl(url, maxSec) {
+    return audio.load(url).then((buf) => new Promise((res) => audio.start(buf, 0, res, maxSec))).catch(() => {});
+  }
+  async function quizAsk() { await playUrl(`assets/voice/q-${quiz.kind}-${quiz.target}.mp3`); }
+  function quizRound() {
+    quiz.kind = QUIZ_KINDS[quiz.round % QUIZ_KINDS.length];
+    quiz.round += 1;
+    const items = LEARN[quiz.kind].items;
+    const n = items.length;
+    quiz.target = Math.floor(Math.random() * n);
+    const others = shuffle([...Array(n).keys()].filter((i) => i !== quiz.target)).slice(0, 2);
+    quiz.opts = shuffle([quiz.target, ...others]);
+    const box = $("#quizOpts");
+    box.innerHTML = "";
+    quiz.opts.forEach((i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "qopt";
+      b.innerHTML = pic(items[i]);
+      b.addEventListener("click", () => quizPick(i, b));
+      box.appendChild(b);
+    });
+    quiz.busy = false;
+    setTimeout(quizAsk, 400);
+  }
+  async function quizPick(i, b) {
+    if (quiz.busy) return;
+    if (i === quiz.target) {
+      quiz.busy = true;
+      b.classList.add("right");
+      await playUrl(`assets/voice/praise-${Math.floor(Math.random() * 4)}.mp3`);
+      const it = LEARN[quiz.kind].items[i];
+      if (it.realSound) await playUrl(it.realSound, 3);
+      await wait(500);
+      if (state.mode === "quiz") quizRound();
+    } else {
+      b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle");
+      await playUrl("assets/voice/tryagain.mp3");
+      quizAsk();
+    }
+  }
+  $("#quizSay").addEventListener("click", quizAsk);
+
+  /* ================= لعبة الذاكرة ================= */
+  const mem = { pairs: 2, open: [], done: 0, lock: false };
+  function memRound() {
+    const animals = LEARN.animals.items.map((it, i) => ({ it, i }));
+    const picks = shuffle(animals).slice(0, mem.pairs);
+    const cards = shuffle([...picks, ...picks]);
+    const grid = $("#memGrid");
+    grid.innerHTML = "";
+    grid.style.setProperty("--cols", mem.pairs <= 2 ? 2 : mem.pairs <= 3 ? 3 : 4);
+    mem.open = []; mem.done = 0; mem.lock = false;
+    cards.forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "mcard";
+      b.innerHTML = `<span class="back">${img("Star")}</span><span class="front">${pic(c.it)}</span>`;
+      b.dataset.i = c.i;
+      b.addEventListener("click", () => memFlip(b, c));
+      grid.appendChild(b);
+    });
+  }
+  async function memFlip(b, c) {
+    if (mem.lock || b.classList.contains("up")) return;
+    b.classList.add("up");
+    mem.open.push({ b, c });
+    if (mem.open.length < 2) return;
+    mem.lock = true;
+    const [x, y] = mem.open;
+    mem.open = [];
+    if (x.c.i === y.c.i) {
+      x.b.classList.add("matched"); y.b.classList.add("matched");
+      await playUrl(nameUrl("animals", x.c.i));
+      mem.done += 1;
+      if (mem.done === mem.pairs) {
+        await playUrl(`assets/voice/praise-${Math.floor(Math.random() * 4)}.mp3`);
+        balloonsIn($("#memory"));
+        await wait(2500);
+        mem.pairs = Math.min(4, mem.pairs + 1);
+        if (state.mode === "memory") memRound();
+        return;
+      }
+    } else {
+      await wait(1100);
+      x.b.classList.remove("up"); y.b.classList.remove("up");
+    }
+    mem.lock = false;
+  }
+  function balloonsIn(host) {
+    ["#E5484D", "#3E8EF7", "#F5C518", "#3FB68B", "#9B6BDF"].forEach((c, i) => {
+      const b = document.createElement("span");
+      b.className = "balloon"; b.style.setProperty("--c", c);
+      b.style.left = `${10 + i * 18}%`; b.style.animationDelay = `${i * 0.3}s`;
+      host.appendChild(b);
+      setTimeout(() => b.remove(), 9000);
+    });
+  }
+
+  function showPlay(which) {
+    pauseRecitation(); audio.halt(); state.touches.clear();
+    state.mode = which;
+    show(which);
+    if (which === "quiz") quizRound();
+    if (which === "memory") { mem.pairs = 2; memRound(); }
+  }
+  document.querySelectorAll("#menu .card[data-play]").forEach((b) => b.addEventListener("click", async () => {
+    if (!audio.ctx) await audio.unlock();
+    audio.wake(); showPlay(b.dataset.play);
+  }));
+  document.querySelectorAll(".home2").forEach((b) => b.addEventListener("click", () => { audio.halt(); showMenu(); }));
+  setPics('.card[data-play="quiz"] .emo', ["Red circle", "Lion"]);
+  setPics('.card[data-play="memory"] .emo', ["Cat", "Cat"]);
 
   $("#learnHome").addEventListener("click", () => { learnPop.hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); });
 
@@ -1186,9 +1393,6 @@
     pauseRecitation();
     audio.halt();
     store.set(SLEEP_KEY, "1");
-    const box = $("#sleepCars");
-    box.innerHTML = "";
-    surah().ayat.slice(0, 4).forEach((a, i) => box.appendChild(makeCar(a.color, "sleeping", VEHICLES[i % VEHICLES.length])));
     show("sleep");
   }
 
@@ -1296,6 +1500,7 @@
       (it) => { if (it.s.number !== surah().number) { settings.surah = it.s.number; saveSettings(); surahChanged = true; } });
 
     renderPreview();
+    renderRecList();
 
     const sleeping = state.phase === "sleep";
     $("#pWake").hidden = !sleeping;
@@ -1330,7 +1535,7 @@
   $("#pWake").addEventListener("click", async () => { closeParent(); await wakeUp(); });
 
   /* ---------------- منع الإيماءات غير المرغوبة ---------------- */
-  const insideParent = (t) => t instanceof Element && t.closest("#parent, #learn");
+  const insideParent = (t) => t instanceof Element && t.closest("#parent, #learn, #menu");
   ["gesturestart", "gesturechange", "gestureend"].forEach((t) =>
     document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
   document.addEventListener("touchmove", (e) => { if (!insideParent(e.target)) e.preventDefault(); }, { passive: false });
