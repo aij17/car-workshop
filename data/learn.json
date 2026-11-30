@@ -77,29 +77,25 @@
     "name": "صقر",
     "emoji": "🦅",
     "say": "صقر",
-    "img": "Eagle",
-    "realSound": "assets/sounds/s12.mp3"
+    "img": "Eagle"
    },
    {
     "name": "حصان",
     "emoji": "🐴",
     "say": "حصان",
-    "img": "Horse",
-    "realSound": "assets/sounds/s09.mp3"
+    "img": "Horse"
    },
    {
     "name": "خروف",
     "emoji": "🐑",
     "say": "خروف",
-    "img": "Ewe",
-    "realSound": "assets/sounds/s07.mp3"
+    "img": "Ewe"
    },
    {
     "name": "ماعز",
     "emoji": "🐐",
     "say": "ماعز",
-    "img": "Goat",
-    "realSound": "assets/sounds/s08.mp3"
+    "img": "Goat"
    },
    {
     "name": "غزال",
@@ -117,22 +113,19 @@
     "name": "ذيب",
     "emoji": "🐺",
     "say": "ذيب",
-    "img": "Wolf",
-    "realSound": "assets/sounds/s10.mp3"
+    "img": "Wolf"
    },
    {
     "name": "ثعلب",
     "emoji": "🦊",
     "say": "ثعلب",
-    "img": "Fox",
-    "realSound": "assets/sounds/s11.mp3"
+    "img": "Fox"
    },
    {
     "name": "أسد",
     "emoji": "🦁",
     "say": "أسد",
-    "img": "Lion",
-    "realSound": "assets/sounds/s00.mp3"
+    "img": "Lion"
    },
    {
     "name": "زرافة",
@@ -144,22 +137,19 @@
     "name": "قطة",
     "emoji": "🐱",
     "say": "قطة",
-    "img": "Cat",
-    "realSound": "assets/sounds/s01.mp3"
+    "img": "Cat"
    },
    {
     "name": "كلب",
     "emoji": "🐶",
     "say": "كلب",
-    "img": "Dog",
-    "realSound": "assets/sounds/s02.mp3"
+    "img": "Dog"
    },
    {
     "name": "حمامة",
     "emoji": "🕊️",
     "say": "حمامة",
-    "img": "Dove",
-    "realSound": "assets/sounds/s06.mp3"
+    "img": "Dove"
    },
    {
     "name": "صوص",
@@ -171,8 +161,7 @@
     "name": "ديك",
     "emoji": "🐓",
     "say": "ديك",
-    "img": "Rooster",
-    "realSound": "assets/sounds/s04.mp3"
+    "img": "Rooster"
    },
    {
     "name": "أرنب",
@@ -184,8 +173,61 @@
     "name": "بقرة",
     "emoji": "🐄",
     "say": "بقرة",
-    "img": "Cow",
-    "realSound": "assets/sounds/s03.mp3"
+    "img": "Cow"
+   },
+   {
+    "name": "دجاجة",
+    "emoji": "🐔",
+    "say": "دجاجة",
+    "img": "Hen"
+   },
+   {
+    "name": "قرد",
+    "emoji": "🐒",
+    "say": "قرد",
+    "img": "Monkey"
+   },
+   {
+    "name": "فيل",
+    "emoji": "🐘",
+    "say": "فيل",
+    "img": "Elephant"
+   },
+   {
+    "name": "بطة",
+    "emoji": "🦆",
+    "say": "بطة",
+    "img": "Duck"
+   },
+   {
+    "name": "دلفين",
+    "emoji": "🐬",
+    "say": "دلفين",
+    "img": "Dolphin"
+   },
+   {
+    "name": "حمار وحشي",
+    "emoji": "🦓",
+    "say": "حمار وحشي",
+    "img": "Zebra"
+   },
+   {
+    "name": "نمر",
+    "emoji": "🐅",
+    "say": "نمر",
+    "img": "Tiger"
+   },
+   {
+    "name": "بطريق",
+    "emoji": "🐧",
+    "say": "بطريق",
+    "img": "Penguin"
+   },
+   {
+    "name": "بومة",
+    "emoji": "🦉",
+    "say": "بومة",
+    "img": "Owl"
    }
   ]
  },
@@ -195,20 +237,17 @@
    {
     "name": "الدفاع المدني",
     "say": "الدفاع المدني",
-    "img": "Fire engine",
-    "realSound": "assets/sounds/s15.mp3"
+    "img": "Fire engine"
    },
    {
     "name": "إسعاف",
     "say": "إسعاف",
-    "img": "Ambulance",
-    "realSound": "assets/sounds/s13.mp3"
+    "img": "Ambulance"
    },
    {
     "name": "شرطة",
     "say": "شرطة",
-    "img": "Police car",
-    "realSound": "assets/sounds/s14.mp3"
+    "img": "Police car"
    },
    {
     "name": "تراكتور",
@@ -223,8 +262,7 @@
    {
     "name": "سيارة صغيرة",
     "say": "سيارة صغيرة",
-    "img": "Automobile",
-    "realSound": "assets/sounds/s17.mp3"
+    "img": "Automobile"
    },
    {
     "name": "جيب",
@@ -234,8 +272,7 @@
    {
     "name": "سيكل",
     "say": "سيكل",
-    "img": "Bicycle",
-    "realSound": "assets/sounds/s16.mp3"
+    "img": "Bicycle"
    },
    {
     "name": "دباب",
@@ -407,10 +444,10 @@
    {
     "letter": "د",
     "name": "دال",
-    "word": "دب",
-    "emoji": "🐻",
-    "say": "دال، دب",
-    "img": "Bear"
+    "word": "دلفين",
+    "emoji": "🐬",
+    "say": "دال، دلفين",
+    "img": "Dolphin"
    },
    {
     "letter": "ذ",

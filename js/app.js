@@ -1129,7 +1129,7 @@
     const card = learnPop.querySelector(".pop-card");
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     clearTimeout(popTimer);
-    popTimer = setTimeout(() => (learnPop.hidden = true), ms);
+    if (ms) popTimer = setTimeout(() => (learnPop.hidden = true), ms);
   }
   learnPop.addEventListener("click", () => { learnPop.hidden = true; });
 
@@ -1165,7 +1165,13 @@
         big = `<div class="pop-pic">${pic(it)}</div>`; word = it.name;
         if (it.realSound) ms = 6500;
       }
-      b.addEventListener("click", () => { pop(big, word, ms); sayItem(kind, i, it); });
+      b.addEventListener("click", async () => {
+        pop(big, word, 0);
+        const t = sayToken + 1;
+        await sayItem(kind, i, it);
+        await wait(400);
+        if (t === sayToken) learnPop.hidden = true; // تختفي بعد ما يخلص الصوت
+      });
       grid.appendChild(b);
     });
     show("learn");
@@ -1280,22 +1286,22 @@
       box.appendChild(b);
     });
     quiz.busy = false;
-    setTimeout(quizAsk, 400);
+    setTimeout(quizAsk, 150);
   }
   async function quizPick(i, b) {
     if (quiz.busy) return;
+    quiz.busy = true;
+    const name = nameUrl(quiz.kind, i);
     if (i === quiz.target) {
-      quiz.busy = true;
       b.classList.add("right");
-      await playUrl(`assets/voice/praise-${Math.floor(Math.random() * 4)}.mp3`);
-      const it = LEARN[quiz.kind].items[i];
-      if (it.realSound) await playUrl(it.realSound, 3);
-      await wait(500);
+      await playUrl(name);
+      await playUrl("assets/voice/correct.mp3");
       if (state.mode === "quiz") quizRound();
     } else {
+      // بدون فوز وخسارة: نقول اسم اللي اختارته فقط
       b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle");
-      await playUrl("assets/voice/tryagain.mp3");
-      quizAsk();
+      await playUrl(name);
+      quiz.busy = false;
     }
   }
   $("#quizSay").addEventListener("click", quizAsk);
