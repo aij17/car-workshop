@@ -152,17 +152,11 @@
     dotsEl.innerHTML = "";
     s.ayat.forEach((ay, i) => {
       const d = document.createElement("i");
-      if (i <= state.idx && state.phase === "play" && (i < state.idx || state.rep > 0 || state.playing || state.offset > 0)) {
-        d.style.background = ay.color; d.style.borderColor = ay.color; d.classList.add("on");
-      }
+      if (i < state.idx) { d.style.background = ay.color; d.style.borderColor = ay.color; d.classList.add("on"); }
+      else if (i === state.idx) d.style.borderColor = ay.color;
       dotsEl.appendChild(d);
     });
-    repsEl.innerHTML = "";
-    for (let i = 0; i < settings.reps; i++) {
-      const r = document.createElement("i");
-      if (i < state.rep || (i === state.rep && (state.playing || state.offset > 0))) r.style.background = currentAyah().color;
-      repsEl.appendChild(r);
-    }
+
   }
 
   function showAyah() {
@@ -181,7 +175,7 @@
 
   /* ---------------- التلاوة: تشتغل أثناء اللمس فقط ---------------- */
   async function resumeRecitation() {
-    if (state.playing || state.phase !== "play" || state.parentOpen) return;
+    if (state.playing || state.phase !== "play" || state.parentOpen || moving) return;
     state.playing = true;
     showAyah(); renderProgress();
     if (!settings.recite) return;
@@ -204,13 +198,7 @@
   function onRecitationEnd() {
     // انتهت قراءة كاملة للآية → التكرار التالي أو الآية التالية
     state.offset = 0;
-    state.rep += 1;
-    const s = surah();
-    if (state.rep >= settings.reps) {
-      state.rep = 0;
-      state.idx += 1;
-      if (state.idx >= s.ayat.length) { state.idx = 0; surahFinished(); }
-    }
+    state.rep += 1; // نفس الآية تتكرر لين تتلوّن سيارتها
     state.playing = false;
     if (state.phase === "sleep-pending") { goSleep(); return; }
     showAyah(); renderProgress();
@@ -218,11 +206,6 @@
     state.gapTimer = setTimeout(() => { if (state.touches.size) resumeRecitation(); }, 500);
   }
 
-  function surahFinished() {
-    // السورة اكتملت: نمسح الألوان بهدوء ونعيد السورة من أولها
-    balloons();
-    setTimeout(() => { painter.fadeClear(); parked.clear(); }, 3500);
-  }
 
   function resetSurah() {
     pauseRecitation();
@@ -230,6 +213,7 @@
     state.idx = 0; state.rep = 0; state.offset = 0;
     ayahEl.classList.remove("show");
     renderProgress();
+    if (typeof resetCars === "function") resetCars();
   }
 
   /* ---------------- المشهد: سيارات وبيوت وشجرة وشمس — كلها قابلة للتلوين ---------------- */
@@ -245,8 +229,8 @@
   const VAN = "M36 120 L70 52 Q76 40 92 40 H340 Q370 40 370 70 V176 Q370 192 354 192 H52 Q36 192 36 176 Z";
   const BUG = "M70 192 Q30 192 30 160 Q30 120 80 112 Q110 50 200 50 Q290 50 320 112 Q370 120 370 160 Q370 192 330 192 Z";
   const VEHICLES = [
-    { id: "sedan", body: BODY, tx: 10, details: DETAILS.replace(/<g class="eye-open">[\s\S]*?<\/g>/, eye(60, 140)) },
-    { id: "van", body: VAN, tx: 410, details: `
+    { id: "sedan", body: BODY, tx: 380, details: DETAILS.replace(/<g class="eye-open">[\s\S]*?<\/g>/, eye(60, 140)) },
+    { id: "van", body: VAN, tx: 380, details: `
         <path d="${VAN}" fill="none" class="line"/>
         <path d="M82 110 L106 60 H150 V110 Z" ${GLASS}/>
         <rect x="166" y="60" width="72" height="50" rx="8" ${GLASS}/>
@@ -254,14 +238,14 @@
         <path d="M244 120 V182" fill="none" class="line" style="stroke-width:4;opacity:.3"/>
         <rect x="358" y="130" width="10" height="24" rx="5" fill="#FF9F68"/>
         ${eye(66, 146)} ${smile(46, 174)} ${wheel(105, 192)} ${wheel(300, 192)}` },
-    { id: "bug", body: BUG, tx: 810, details: `
+    { id: "bug", body: BUG, tx: 380, details: `
         <path d="${BUG}" fill="none" class="line"/>
         <path d="M124 110 Q144 70 200 68 Q256 70 276 110 Z" ${GLASS}/>
         <path d="M200 70 V110" fill="none" class="line" style="stroke-width:5"/>
         <rect x="350" y="134" width="12" height="20" rx="6" fill="#FF9F68"/>
         ${eye(70, 146)} ${smile(48, 174)} ${wheel(110, 192)} ${wheel(290, 192)}` },
   ];
-  const CAR_Y = 575, CAR_S = 0.95;
+  const CAR_Y = 540, CAR_S = 1.1;
 
   const HOUSE1 = { walls: "M110 430 H330 V610 H110 Z", roof: "M90 440 L220 320 L350 440 Z" };
   const HOUSE2 = { walls: "M860 450 H1080 V610 H860 Z", roof: "M840 460 L900 370 H1040 L1100 460 Z" };
@@ -274,7 +258,7 @@
     { obj: "house1", d: HOUSE1.walls }, { obj: "house1", d: HOUSE1.roof },
     { obj: "house2", d: HOUSE2.walls }, { obj: "house2", d: HOUSE2.roof },
     { obj: "tree", d: CROWN },
-    ...VEHICLES.map((v) => ({ obj: v.id, d: v.body, m: [CAR_S, 0, 0, CAR_S, v.tx, CAR_Y] })),
+    ...VEHICLES.map((v) => ({ obj: v.id, car: true, d: v.body, m: [CAR_S, 0, 0, CAR_S, v.tx, CAR_Y] })),
   ];
 
   const houseDetails = (h, win, door) => `
@@ -326,13 +310,23 @@
     const hit = document.createElement("canvas").getContext("2d");
 
     // مسار واحد يجمع كل الأجزاء: الألوان لا تخرج عنها
-    const clip = new Path2D();
     PARTS.forEach((p) => {
-      const path = new Path2D(p.d);
       p.path = new Path2D();
-      p.path.addPath(path, p.m ? new DOMMatrix(p.m) : new DOMMatrix());
-      clip.addPath(p.path);
+      p.path.addPath(new Path2D(p.d), p.m ? new DOMMatrix(p.m) : new DOMMatrix());
     });
+    // السيارة الظاهرة فقط تدخل في منطقة التلوين
+    let activeCar = null;
+    function makeClip() {
+      const clip = new Path2D();
+      PARTS.forEach((p) => { if (!p.car || p.obj === activeCar) clip.addPath(p.path); });
+      return clip;
+    }
+    // تنفيذ بدون حدود التلوين (للمسح)
+    function unclipped(fn) { ctx.restore(); fn(ctx); ctx.save(); ctx.clip(makeClip()); }
+    function setActive(id) {
+      activeCar = id;
+      ctx.restore(); ctx.save(); ctx.clip(makeClip());
+    }
 
     let scale = 1;
     function resize() {
@@ -347,7 +341,8 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (snap) ctx.drawImage(snap, 0, 0, canvas.width, canvas.height);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.clip(clip);
+      ctx.save();
+      ctx.clip(makeClip());
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
     }
@@ -361,7 +356,7 @@
       if (from) { ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke(); }
       else { ctx.arc(to.x, to.y, 20, 0, Math.PI * 2); ctx.fill(); }
     }
-    const objectAt = (p) => { const part = PARTS.find((q) => hit.isPointInPath(q.path, p.x, p.y)); return part && part.obj; };
+    const objectAt = (p) => { const part = PARTS.find((q) => (!q.car || q.obj === activeCar) && hit.isPointInPath(q.path, p.x, p.y)); return part && part.obj; };
     function clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
     function fadeClear() {
       canvas.classList.add("fading");
@@ -369,7 +364,7 @@
     }
     window.addEventListener("resize", resize);
     requestAnimationFrame(resize);
-    return { resize, toScene, stroke, clear, fadeClear, objectAt, canvas, ctx, hit, scale: () => scale };
+    return { resize, toScene, stroke, clear, fadeClear, objectAt, setActive, unclipped, canvas, ctx, hit, scale: () => scale };
   })();
 
   /* ---------------- تفاعلات لطيفة عند لمس الأشياء ---------------- */
@@ -397,12 +392,10 @@
     });
   }
 
-  /* ---------------- السيارة الملوّنة تدخل البيت الملوّن ---------------- */
+  /* ---------------- سيارة لكل آية: تتلوّن ثم تدخل البيت وتجي اللي بعدها ---------------- */
   const DONE = 0.7; // نسبة التلوين المطلوبة (الشبابيك والعجلات تغطي جزءاً من الجسم)
   const DOORS = { house1: 220, house2: 970 };
-  const away = new Set(); // سيارات تتحرك الآن
-  const parked = new Set(); // سيارات زارت البيت ورجعت ملوّنة
-  // نقاط عيّنة داخل كل شيء لقياس نسبة التلوين
+  let moving = false;
   const samples = {};
   PARTS.forEach((p) => {
     const list = samples[p.obj] || (samples[p.obj] = []);
@@ -411,28 +404,25 @@
   });
   function coverage(obj) {
     const c = painter.canvas, sc = painter.scale();
+    if (!c.width) return 0;
     const data = painter.ctx.getImageData(0, 0, c.width, c.height).data;
-    const pts = samples[obj];
     let on = 0;
-    for (const [x, y] of pts) if (data[(Math.floor(y * sc) * c.width + Math.floor(x * sc)) * 4 + 3] > 0) on++;
-    return on / pts.length;
+    for (const [x, y] of samples[obj]) if (data[(Math.floor(y * sc) * c.width + Math.floor(x * sc)) * 4 + 3] > 0) on++;
+    return on / samples[obj].length;
   }
   function erasePart(id) {
-    const ctx = painter.ctx, part = PARTS.find((p) => p.obj === id);
-    ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.fill(part.path); ctx.lineWidth = 8; ctx.stroke(part.path); ctx.restore();
-  }
-  function checkComplete() {
-    if (state.phase !== "play") return;
-    const houses = ["house1", "house2"].filter((h) => coverage(h) >= DONE);
-    if (!houses.length) return;
-    VEHICLES.forEach((v) => {
-      if (away.has(v.id) || parked.has(v.id) || coverage(v.id) < DONE) return;
-      const cx = v.tx + 200 * CAR_S;
-      const house = houses.reduce((a, b) => (Math.abs(DOORS[a] - cx) <= Math.abs(DOORS[b] - cx) ? a : b));
-      parkCar(v, house);
+    const part = PARTS.find((p) => p.obj === id);
+    painter.unclipped((ctx) => {
+      ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.fill(part.path); ctx.lineWidth = 16; ctx.stroke(part.path); ctx.restore();
     });
   }
   const sceneEls = (id) => [...document.querySelectorAll(`#scene [data-obj="${id}"]`), document.getElementById("o-" + id)];
+  const carFor = (i) => VEHICLES[i % VEHICLES.length];
+  function showCar(i) {
+    const cur = carFor(i);
+    VEHICLES.forEach((v) => sceneEls(v.id).forEach((el) => (el.style.visibility = v === cur ? "" : "hidden")));
+    painter.setActive(cur.id);
+  }
 
   // نسخة متحركة من السيارة: جسم أبيض + ألوانها + تفاصيلها
   function carSprite(v, withPaint) {
@@ -458,45 +448,68 @@
     return wrap;
   }
 
-  async function parkCar(v, house) {
-    away.add(v.id);
+  function checkComplete() {
+    if (state.phase !== "play" || moving) return;
+    const v = carFor(state.idx);
+    if (coverage(v.id) >= DONE) parkCar(v);
+  }
+
+  async function parkCar(v) {
+    moving = true;
+    pauseRecitation(); audio.halt();
+    state.offset = 0; state.rep = 0;
+    painter.setActive(null);
+    const house = state.idx % 2 === 0 ? "house1" : "house2";
     const sprite = carSprite(v, true);
     sceneEls(v.id).forEach((el) => (el.style.visibility = "hidden"));
     const cx = v.tx + 200 * CAR_S;
     const dx = ((DOORS[house] - cx) / W) * 100;
     const dy = ((700 - 585) / H) * 100;
     const houseEl = document.getElementById("o-" + house);
-    const drive = Math.max(1200, Math.abs(dx) * 60);
     await sprite.animate([{ transform: "translate(0,0)" }, { transform: `translate(${dx}%,0)` }],
-      { duration: drive, easing: "ease-in-out", fill: "forwards" }).finished.catch(() => {});
+      { duration: 2200, easing: "ease-in-out", fill: "forwards" }).finished.catch(() => {});
     houseEl.classList.add("lit", "welcome"); // الباب ينفتح
     await sprite.animate([
       { transform: `translate(${dx}%,0) scale(1)`, opacity: 1 },
-      { transform: `translate(${dx}%,-${dy}%) scale(.16)`, opacity: 1, offset: 0.9 },
-      { transform: `translate(${dx}%,-${dy}%) scale(.12)`, opacity: 0 },
+      { transform: `translate(${dx}%,-${dy}%) scale(.14)`, opacity: 1, offset: 0.9 },
+      { transform: `translate(${dx}%,-${dy}%) scale(.1)`, opacity: 0 },
     ], { duration: 1500, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
-    setTimeout(() => houseEl.classList.remove("welcome"), 700);
-    await wait(1800);
-    // السيارة تطلع من البيت بألوانها وترجع مكانها
-    houseEl.classList.add("welcome");
-    await sprite.animate([
-      { transform: `translate(${dx}%,-${dy}%) scale(.12)`, opacity: 0 },
-      { transform: `translate(${dx}%,-${dy}%) scale(.16)`, opacity: 1, offset: 0.1 },
-      { transform: `translate(${dx}%,0) scale(1)`, opacity: 1 },
-    ], { duration: 1500, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
-    houseEl.classList.remove("welcome");
-    await sprite.animate([{ transform: `translate(${dx}%,0)` }, { transform: "translate(0,0)" }],
-      { duration: drive, easing: "ease-in-out", fill: "forwards" }).finished.catch(() => {});
-    // نرجّع ألوانها للوحة الأساسية
-    erasePart(v.id);
-    const ctx = painter.ctx;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(sprite.querySelector("canvas"), 0, 0); ctx.restore();
-    sceneEls(v.id).forEach((el) => (el.style.visibility = ""));
     sprite.remove();
-    away.delete(v.id);
-    parked.add(v.id); // ما تروح البيت مرة ثانية لين تبدأ السورة من جديد
+    setTimeout(() => houseEl.classList.remove("welcome"), 700);
+
+    // الآية التالية وسيارتها
+    state.idx += 1;
+    if (state.idx >= surah().ayat.length) { state.idx = 0; await roundFinished(); }
+    renderProgress(); showAyah(); ayahEl.classList.add("paused");
+    const nv = carFor(state.idx);
+    erasePart(nv.id);
+    await wait(500);
+    const fresh = carSprite(nv, false);
+    await fresh.animate([{ transform: "translate(80%,0)" }, { transform: "translate(0,0)" }],
+      { duration: 2400, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
+    erasePart(nv.id);
+    showCar(state.idx);
+    fresh.remove();
+    moving = false;
+    if (state.touches.size) resumeRecitation();
   }
-  setInterval(() => { if (state.touches.size) checkComplete(); }, 1500);
+
+  async function roundFinished() {
+    // كل آيات السورة خلصت وكل السيارات دخلت البيوت: احتفال هادئ ثم نبدأ من جديد
+    balloons();
+    await wait(3500);
+    painter.fadeClear();
+    await wait(1600);
+    document.querySelectorAll("#scene .house").forEach((h) => h.classList.remove("lit"));
+  }
+
+  function resetCars() {
+    moving = false;
+    document.querySelectorAll("#scene .sprite").forEach((el) => el.remove());
+    VEHICLES.forEach((v) => erasePart(v.id));
+    showCar(state.idx);
+  }
+  setInterval(() => { if (state.touches.size) checkComplete(); }, 1200);
 
   /* ---------------- اللمس ---------------- */
   const game = $("#game");
@@ -507,7 +520,6 @@
     const p = painter.toScene(ev);
     state.touches.set(ev.pointerId, p);
     painter.stroke(null, p, brushColor());
-    away.forEach(erasePart);
     react(painter.objectAt(p));
     resumeRecitation();
   });
@@ -521,7 +533,6 @@
       painter.stroke(prev, p, brushColor());
       prev = p;
     }
-    away.forEach(erasePart); // مكان السيارة الغائبة لا يتلوّن
     const o = painter.objectAt(prev);
     if (o && o !== last.obj) react(o);
     prev.obj = o;
@@ -573,6 +584,7 @@
     store.set(SLEEP_KEY, null);
     resetSurah();
     painter.clear();
+    resetCars();
     await enterGame();
   }
 
@@ -649,9 +661,6 @@
 
     $("#pRecite").checked = settings.recite;
 
-    segButtons($("#pReps"), [1, 2, 3, 5].map((n) => ({ n, label: n === 1 ? "مرة واحدة" : `${toArabicDigits(n)} مرات` })),
-      (it) => it.n === settings.reps,
-      (it) => { settings.reps = it.n; saveSettings(); state.rep = Math.min(state.rep, it.n - 1); });
 
     $("#pReciterBox").hidden = config.reciters.length < 2;
     segButtons($("#pReciter"), config.reciters.map((r) => ({ r, label: r.name })),
@@ -685,7 +694,7 @@
     audio.halt(); previewBtn = null;
     state.parentOpen = false;
     parent.hidden = true;
-    if (surahChanged) { resetSurah(); painter.clear(); preloadSurah(); }
+    if (surahChanged) { resetSurah(); painter.clear(); resetCars(); preloadSurah(); }
     surahChanged = false;
     renderProgress();
   }
@@ -716,6 +725,7 @@
     if (!config.surahs.some((s) => s.number === settings.surah)) settings.surah = c.defaultSurah;
     if (!config.reciters.some((r) => r.id === settings.reciter)) settings.reciter = c.defaultReciter;
     renderProgress();
+    resetCars();
     if (store.get(SLEEP_KEY) === "1") goSleep();
   };
   if (EMBED) boot(EMBED.config);

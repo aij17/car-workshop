@@ -470,3 +470,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 .hud-bottom { bottom: calc(var(--safe-b) + 1vmin); gap: 1vmin; }
 .dots i { width: 4.4vmin; height: 4.4vmin; }
+
+.car-count { display: flex; gap: 1vmin; font-size: 3.4vmin; direction: rtl; }
+.car-count i { font-style: normal; opacity: .25; filter: grayscale(1); transition: opacity .6s ease, filter .6s ease; }
+.car-count i.in { opacity: 1; filter: none; }
+
+.hud-bottom { flex-direction: row; justify-content: center; align-items: center; gap: 4vmin; bottom: calc(var(--safe-b) + 2vmin); }
+.hud-bottom .reps { flex-direction: column; }
