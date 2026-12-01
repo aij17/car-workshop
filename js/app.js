@@ -1449,20 +1449,24 @@
     const done = tr.pts.filter((o) => !(d[o] > 240 && d[o + 1] > 240 && d[o + 2] > 240)).length / tr.pts.length;
     if (done < 0.8) return;
     tr.busy = true;
-    await sayItem(tr.kind, tr.i, LEARN[tr.kind].items[tr.i]);
+    const it = LEARN[tr.kind].items[tr.i], tp = $("#tracePic");
+    tp.innerHTML = tr.kind === "letters" ? img(it.img, "big") : `<div class="stars">${img("Star").repeat(it.n ?? tr.i + 1)}</div>`;
+    tp.hidden = false;
+    await sayItem(tr.kind, tr.i, it);
     balloonsIn($("#trace"));
     await shatoor();
     await wait(1200);
     if (state.mode !== "trace") return;
     trCv.classList.add("fading");
     await wait(700);
+    $("#tracePic").hidden = true;
     tr.i += 1; trBuild();
   }
-  $("#traceNext").addEventListener("click", () => { tr.i += 1; trBuild(); });
+  $("#traceNext").addEventListener("click", () => { $("#tracePic").hidden = true; tr.i += 1; trBuild(); });
   document.querySelectorAll("#menu .card[data-trace]").forEach((b) => b.addEventListener("click", async () => {
     if (!audio.ctx) await audio.unlock();
     audio.wake(); pauseRecitation(); audio.halt();
-    state.mode = "trace"; tr.kind = b.dataset.trace; tr.i = 0;
+    $("#tracePic").hidden = true; state.mode = "trace"; tr.kind = b.dataset.trace; tr.i = 0;
     show("trace");
     requestAnimationFrame(trBuild);
   }));
