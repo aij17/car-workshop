@@ -481,6 +481,7 @@
   }
 
   async function parkCar(v) {
+    shatoor();
     moving = true;
     pauseRecitation(); audio.halt();
     state.offset = 0; state.rep = 0;
@@ -520,9 +521,20 @@
     if (state.touches.size) resumeRecitation();
   }
 
+  // صوت الفوز: "شطّور!" (مصدر مستقل ما يقطع التلاوة)
+  async function shatoor() {
+    try {
+      const buf = await audio.load("assets/voice/shatoor.mp3");
+      const src = audio.ctx.createBufferSource();
+      src.buffer = buf; src.connect(audio.ctx.destination);
+      await new Promise((r) => { src.onended = r; src.start(); });
+    } catch (_) {}
+  }
+
   async function roundFinished() {
     // كل آيات السورة خلصت وكل السيارات دخلت البيوت: احتفال هادئ ثم نبدأ من جديد
     balloons();
+    shatoor();
     await wait(3500);
     painter.fadeClear();
     await wait(1600);
@@ -685,6 +697,7 @@
       car.classList.add("driving");
       await car.animate([{ transform: "translateX(0)" }, { transform: "translateX(-1100px)" }],
         { duration: 2600, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+      await shatoor();
       await nextAyah();
       if (state.mode === "puzzle") buildPuzzle();
     }
@@ -726,6 +739,7 @@
     async function finish() {
       box.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 600 });
       await wait(900);
+      await shatoor();
       await nextAyah();
       if (state.mode === "shapes") buildShapes();
     }
@@ -791,7 +805,8 @@
         await wait(700);
         canvas.classList.add("fading");
         await wait(1300);
-        await nextAyah();
+        await shatoor();
+      await nextAyah();
         if (state.mode === "paint") build();
       }
     }
@@ -1337,8 +1352,8 @@
       await playUrl(nameUrl("animals", x.c.i));
       mem.done += 1;
       if (mem.done === mem.pairs) {
-        await playUrl(`assets/voice/praise-${Math.floor(Math.random() * 4)}.mp3`);
         balloonsIn($("#memory"));
+        await shatoor();
         await wait(2500);
         mem.pairs = Math.min(4, mem.pairs + 1);
         if (state.mode === "memory") memRound();
@@ -1436,6 +1451,7 @@
     tr.busy = true;
     await sayItem(tr.kind, tr.i, LEARN[tr.kind].items[tr.i]);
     balloonsIn($("#trace"));
+    await shatoor();
     await wait(1200);
     if (state.mode !== "trace") return;
     trCv.classList.add("fading");
