@@ -715,26 +715,27 @@
     const kinds = shuffle(["circle", "square", "triangle", "star"]).slice(0, 3);
     const holes = shuffle(kinds);
     const colors = shuffle(config.palette).slice(0, 3);
-    const HX = [330, 600, 870], HY = 700, PY = 360;
+    const HX = [320, 600, 880], HY = 705, PY = 330;
     const PX = shuffle([300, 600, 900]);
     svg.innerHTML = `${ROOM}
-      <rect x="150" y="560" width="900" height="280" rx="40" fill="#C98B5B" stroke="#2D3142" stroke-width="6"/>
-      <rect x="150" y="560" width="900" height="60" rx="30" fill="#DDA273" stroke="#2D3142" stroke-width="6"/>
-      ${holes.map((k, i) => `<path d="${SHAPE[k]}" transform="translate(${HX[i]} ${HY}) scale(.8)" fill="#4A3426" stroke="#2D3142" stroke-width="5"/>`).join("")}
+      <rect x="130" y="550" width="940" height="300" rx="40" fill="#C98B5B" stroke="#2D3142" stroke-width="6"/>
+      <rect x="130" y="550" width="940" height="60" rx="30" fill="#DDA273" stroke="#2D3142" stroke-width="6"/>
+      ${holes.map((k, i) => `<path d="${SHAPE[k]}" transform="translate(${HX[i]} ${HY}) scale(1.15)" fill="#4A3426" stroke="#2D3142" stroke-width="5"/>`).join("")}
       <g id="sh-pieces"></g>`;
     const box = svg.querySelector("#sh-pieces");
     let done = 0;
     kinds.forEach((k, i) => {
       const g = document.createElementNS(NS, "g");
       g.classList.add("piece");
-      g.innerHTML = `<path d="${SHAPE[k]}" transform="translate(${PX[i]} ${PY}) scale(.74)" fill="${colors[i]}" stroke="#2D3142" stroke-width="7" stroke-linejoin="round"/>
-        <path d="${SHAPE[k]}" transform="translate(${PX[i] - 8} ${PY - 10}) scale(.45)" fill="#fff" opacity=".22"/>`;
+      g.innerHTML = `<circle cx="${PX[i]}" cy="${PY}" r="150" fill="transparent"/><path d="${SHAPE[k]}" transform="translate(${PX[i]} ${PY}) scale(1.08)" fill="${colors[i]}" stroke="#2D3142" stroke-width="7" stroke-linejoin="round"/>
+        <path d="${SHAPE[k]}" transform="translate(${PX[i] - 12} ${PY - 14}) scale(.66)" fill="#fff" opacity=".22"/>`;
       box.appendChild(g);
       draggable(svg, g, {
         onDrop: (p) => {
           const x = PX[i] + p.x, y = PY + p.y;
-          const h = holes.findIndex((_, j) => Math.hypot(HX[j] - x, HY - y) < 130);
-          if (h < 0 || holes[h] !== k) return null; // فتحة غلط: يرجع مكانه
+          // سهلة للصغار: تكفي تقرّبها من فتحتها الصحيحة
+          const h = holes.indexOf(k);
+          if (Math.hypot(HX[h] - x, HY - y) > 230) return null; // فتحة غلط: يرجع مكانه
           done += 1;
           if (done === kinds.length) setTimeout(finish, 700);
           return { x: HX[h] - PX[i], y: HY - PY };
