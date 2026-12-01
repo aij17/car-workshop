@@ -21,7 +21,6 @@
   <!-- شاشة البداية: زر كبير يفك حجب الصوت في Safari -->
   <section id="start" class="screen active" aria-label="البداية">
     <h1 class="title">شطّور</h1>
-    <div id="startPics" class="start-pics" aria-hidden="true"></div>
     <button id="startBtn" class="start-btn" type="button" aria-label="ابدأ">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 26 L76 50 L36 74 Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>
       <span>ابدأ</span>
@@ -37,6 +36,8 @@
       <button class="card" data-mode="paint" type="button"><b class="emo"></b><span>لوّن الأشكال</span></button>
       <button class="card" data-play="quiz" type="button"><b class="emo"></b><span>وين هو؟</span></button>
       <button class="card" data-play="memory" type="button"><b class="emo"></b><span>لعبة الذاكرة</span></button>
+      <button class="card" data-trace="letters" type="button"><b class="emo tr-emo">أ</b><span>لوّن الحروف</span></button>
+      <button class="card" data-trace="numbers" type="button"><b class="emo tr-emo">٢</b><span>لوّن الأرقام</span></button>
       <button class="card" data-learn="colors" type="button"><b class="emo">🔴🟡🔵</b><span>الألوان</span></button>
       <button class="card" data-learn="animals" type="button"><b class="emo">🦁🐪</b><span>الحيوانات</span></button>
       <button class="card" data-learn="vehicles" type="button"><b class="emo" id="ic-vehicles"></b><span>المركبات</span></button>
@@ -66,6 +67,13 @@
   <section id="memory" class="screen" aria-label="لعبة الذاكرة">
     <button class="home-btn home2" type="button" aria-label="الألعاب">🏠</button>
     <div id="memGrid" class="mem-grid"></div>
+  </section>
+
+  <!-- تلوين الحروف والأرقام -->
+  <section id="trace" class="screen" aria-label="لوّن الحرف">
+    <button class="home-btn home2" type="button" aria-label="الألعاب">🏠</button>
+    <button id="traceNext" class="say-btn" type="button" aria-label="التالي">⬅️</button>
+    <canvas id="traceCv"></canvas>
   </section>
 
   <!-- شاشة اللعب -->

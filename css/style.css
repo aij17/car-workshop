@@ -654,3 +654,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .card .emo .pic3d { flex: 1 1 0; min-width: 0; max-width: 46%; height: auto; max-height: 100%; }
 .card .emo .pic3d:only-child { max-width: 70%; }
 .card .emo.letters { white-space: nowrap; font-size: min(6.5vmin, 56px); line-height: 1.6; }
+
+/* لوّن الحرف / الرقم */
+#trace { background: linear-gradient(180deg, #E3F2FF 0%, #FFF6EA 100%); }
+#traceCv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; transition: opacity .6s; }
+#traceCv.fading { opacity: 0; }
+#trace .home2, #traceNext { z-index: 2; }
+#traceNext { left: calc(var(--safe-l, 0px) + 18px); top: auto; bottom: 18px; transform: none; width: 96px; height: 96px; font-size: 48px; }
+.tr-emo { font: 900 64px "Geeza Pro", sans-serif; color: #E5484D; display: grid; place-items: center; }
+.card[data-trace="numbers"] .tr-emo { color: #3E8EF7; }

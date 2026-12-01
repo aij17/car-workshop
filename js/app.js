@@ -184,7 +184,7 @@
     gapTimer: null,
   };
 
-  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), quiz: $("#quiz"), memory: $("#memory"), game: $("#game"), sleep: $("#sleep") };
+  const screens = { start: $("#start"), menu: $("#menu"), learn: $("#learn"), quiz: $("#quiz"), memory: $("#memory"), trace: $("#trace"), game: $("#game"), sleep: $("#sleep") };
   const show = (name) => Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
 
   const ayahEl = $("#ayah");
@@ -1188,7 +1188,6 @@
   setPics('.card[data-learn="adhkar"] .emo', ["Mosque"]);
   setPics('.card[data-mode="paint"] .emo', ["Artist palette"]);
   setPics('.card[data-mode="puzzle"] .emo', ["Puzzle piece", "Automobile"]);
-  setPics("#startPics", ["Lion", "Sun with face", "Fire engine", "Rainbow", "Cat"]);
   setPics("#sleepPics", ["Crescent moon", "Sleeping face", "Teddy bear"]);
 
   /* ================= تسجيل صوت الأم (يُحفظ على الجهاز فقط) ================= */
@@ -1375,6 +1374,84 @@
   document.querySelectorAll(".home2").forEach((b) => b.addEventListener("click", () => { audio.halt(); showMenu(); }));
   setPics('.card[data-play="quiz"] .emo', ["Red circle", "Lion"]);
   setPics('.card[data-play="memory"] .emo', ["Cat", "Cat"]);
+  /* ================= لوّن الحرف / الرقم ================= */
+  const tr = { kind: "letters", i: 0, ctx: null, paint: null, pts: [], last: new Map(), busy: false, color: "#E5484D", W: 0, H: 0, font: "", ch: "" };
+  const TR_COLORS = ["#E5484D", "#3E8EF7", "#3FB68B", "#F5A623", "#9B6BDF", "#FF6FA8"];
+  const AR_DIG = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const trCv = $("#traceCv");
+  function trBuild() {
+    const items = LEARN[tr.kind].items;
+    tr.i = ((tr.i % items.length) + items.length) % items.length;
+    const it = items[tr.i];
+    tr.ch = tr.kind === "letters" ? it.letter : AR_DIG(it.n ?? tr.i + 1);
+    tr.color = TR_COLORS[tr.i % TR_COLORS.length];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = trCv.getBoundingClientRect();
+    tr.W = Math.round(r.width * dpr); tr.H = Math.round(r.height * dpr);
+    trCv.width = tr.W; trCv.height = tr.H;
+    tr.ctx = trCv.getContext("2d");
+    const size = Math.min(tr.H * 0.78, tr.W * (tr.ch.length > 1 ? 0.42 : 0.7));
+    tr.font = `900 ${size}px "Geeza Pro", "Arial", sans-serif`;
+    tr.paint = document.createElement("canvas");
+    tr.paint.width = tr.W; tr.paint.height = tr.H;
+    const g = tr.paint.getContext("2d");
+    g.font = tr.font; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+    g.fillStyle = "#fff"; g.fillText(tr.ch, tr.W / 2, tr.H / 2);
+    const data = g.getImageData(0, 0, tr.W, tr.H).data, step = Math.max(6, Math.round(tr.W / 120));
+    tr.pts = [];
+    for (let y = 0; y < tr.H; y += step) for (let x = 0; x < tr.W; x += step) if (data[(y * tr.W + x) * 4 + 3] > 200) tr.pts.push((y * tr.W + x) * 4);
+    g.globalCompositeOperation = "source-atop"; g.lineCap = "round"; g.lineJoin = "round";
+    tr.busy = false; trCv.classList.remove("fading");
+    trRender();
+  }
+  function trRender() {
+    const c = tr.ctx;
+    c.clearRect(0, 0, tr.W, tr.H);
+    c.drawImage(tr.paint, 0, 0);
+    c.font = tr.font; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
+    c.lineWidth = Math.max(6, tr.W / 160); c.strokeStyle = "#2D3142"; c.lineJoin = "round";
+    c.strokeText(tr.ch, tr.W / 2, tr.H / 2);
+  }
+  const trPt = (ev) => { const r = trCv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * tr.W, y: (ev.clientY - r.top) / r.height * tr.H }; };
+  function trStroke(a, b) {
+    const g = tr.paint.getContext("2d"), w = tr.W / 22;
+    g.strokeStyle = g.fillStyle = tr.color; g.lineWidth = w;
+    g.beginPath();
+    if (a) { g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); } else { g.arc(b.x, b.y, w / 2, 0, Math.PI * 2); g.fill(); }
+  }
+  trCv.addEventListener("pointerdown", (ev) => { if (tr.busy) return; const p = trPt(ev); tr.last.set(ev.pointerId, p); trStroke(null, p); trRender(); });
+  trCv.addEventListener("pointermove", (ev) => {
+    const a = tr.last.get(ev.pointerId); if (!a || tr.busy) return;
+    const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
+    let prev = a;
+    for (const e of evs.length ? evs : [ev]) { const p = trPt(e); trStroke(prev, p); prev = p; }
+    tr.last.set(ev.pointerId, prev); trRender();
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => trCv.addEventListener(t, (ev) => { if (tr.last.delete(ev.pointerId)) trCheck(); }));
+  async function trCheck() {
+    if (tr.busy || !tr.pts.length) return;
+    const d = tr.paint.getContext("2d").getImageData(0, 0, tr.W, tr.H).data;
+    const done = tr.pts.filter((o) => !(d[o] > 240 && d[o + 1] > 240 && d[o + 2] > 240)).length / tr.pts.length;
+    if (done < 0.8) return;
+    tr.busy = true;
+    await sayItem(tr.kind, tr.i, LEARN[tr.kind].items[tr.i]);
+    balloonsIn($("#trace"));
+    await wait(1200);
+    if (state.mode !== "trace") return;
+    trCv.classList.add("fading");
+    await wait(700);
+    tr.i += 1; trBuild();
+  }
+  $("#traceNext").addEventListener("click", () => { tr.i += 1; trBuild(); });
+  document.querySelectorAll("#menu .card[data-trace]").forEach((b) => b.addEventListener("click", async () => {
+    if (!audio.ctx) await audio.unlock();
+    audio.wake(); pauseRecitation(); audio.halt();
+    state.mode = "trace"; tr.kind = b.dataset.trace; tr.i = 0;
+    show("trace");
+    requestAnimationFrame(trBuild);
+  }));
+  window.addEventListener("resize", () => { if (state.mode === "trace") trBuild(); });
+
 
   $("#learnHome").addEventListener("click", () => { learnPop.hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); });
 
