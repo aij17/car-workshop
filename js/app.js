@@ -253,7 +253,7 @@
     if (state.phase === "sleep-pending") { goSleep(); return; }
     showAyah(); renderProgress();
     // استراحة قصيرة بين القراءات ثم المتابعة إذا الإصبع ما زال على الشاشة
-    state.gapTimer = setTimeout(() => { if (state.touches.size) resumeRecitation(); }, 500);
+    state.gapTimer = setTimeout(() => { if (state.touches.size || carReady()) resumeRecitation(); }, 500);
   }
 
 
@@ -417,7 +417,7 @@
   }
 
   /* ---------------- سيارة لكل آية: تتلوّن ثم تدخل البيت وتجي اللي بعدها ---------------- */
-  const DONE = 0.7; // نسبة التلوين المطلوبة (الشبابيك والعجلات تغطي جزءاً من الجسم)
+  const DONE = 0.6; // نسبة التلوين المطلوبة (الشبابيك والعجلات تغطي جزءاً من الجسم)
   const DOORS = { house1: 220, house2: 970 };
   let moving = false;
   const samples = {};
@@ -472,11 +472,12 @@
     return wrap;
   }
 
+  const carReady = () => state.mode === "cars" && !moving && state.phase === "play" && settings.recite && coverage(carFor(state.idx).id) >= DONE;
   function checkComplete() {
     if (state.phase !== "play" || moving || state.mode !== "cars") return;
     const v = carFor(state.idx);
     // ما نقطع الآية: السيارة تمشي بس بعد ما تخلص القراءة، وبعد التكرار المطلوب
-    if (audio.src || state.offset > 0 || state.rep < settings.reps) return;
+    if (settings.recite && (audio.src || state.offset > 0 || state.rep < settings.reps)) return;
     if (coverage(v.id) >= DONE) parkCar(v);
   }
 
@@ -579,7 +580,11 @@
   });
   const lift = (ev) => {
     if (!state.touches.delete(ev.pointerId)) return;
-    if (state.touches.size === 0) { pauseRecitation(); afterLift(); } // رفع آخر إصبع يوقف الصوت
+    if (state.touches.size === 0) {
+      // إذا السيارة تلوّنت: القراءة تكمل لحالها لين يخلص التكرار ثم تمشي السيارة
+      if (carReady()) { checkComplete(); if (!moving) resumeRecitation(); }
+      else { pauseRecitation(); afterLift(); } // رفع آخر إصبع يوقف الصوت
+    }
   };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => game.addEventListener(t, lift));
 
