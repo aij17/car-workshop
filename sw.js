@@ -1,7 +1,7 @@
 /* Service Worker — يحفظ كل ملفات اللعبة (ومنها كل ملفات الصوت المذكورة في data/surahs.json)
    حتى تعمل بدون إنترنت بعد أول تحميل.
    ⚠️ بعد أي تعديل أو إضافة سورة: غيّر CACHE_VERSION حتى يحدّث الآيباد نسخته. */
-const CACHE_VERSION = "v20";
+const CACHE_VERSION = "v21";
 const CACHE = `car-workshop-${CACHE_VERSION}`;
 
 const CORE = [

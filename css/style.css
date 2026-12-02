@@ -668,3 +668,5 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .trace-pic .stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vmin; width: min(80vw, 760px); }
 .trace-pic .stars .pic3d { width: 16vmin; height: auto; }
 @keyframes tpIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.board .pz-in { transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+.board .pz-in.small { transform: scale(var(--s, .75)); }
