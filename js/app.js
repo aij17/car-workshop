@@ -707,16 +707,19 @@
   function buildPuzzle() {
     const svg = boards.puzzle.querySelector("svg");
     const color = currentAyah().color;
-    const S = 1.15, TX = 120, TY = 120;
+    const S = 1.3, TX = 105, TY = 85;
     const P = (x, y) => [TX + x * S, TY + y * S];
     const g = (inner) => `<g transform="translate(${TX} ${TY}) scale(${S})">${inner}</g>`;
     const L = 'stroke="#2D3142" stroke-width="5" stroke-linejoin="round"';
     const BODY = "M60 180 Q62 160 95 155 L245 145 L305 88 Q318 74 345 74 L560 74 Q598 74 625 108 L690 148 Q745 155 748 192 L748 250 L60 250 Z";
     const D = {
       hood: { d: `<path d="M62 176 Q66 158 96 154 L246 144 L262 160 L66 182 Z" fill="${color}" ${L}/><path d="M90 162 L240 152" stroke="#fff" stroke-width="4" opacity=".5"/>`, c: [160, 163] },
-      win1: { d: `<path d="M268 142 L312 94 Q322 84 342 84 L425 84 L425 142 Z" fill="#CFE8F7" ${L}/><path d="M300 128 L340 92" stroke="#fff" stroke-width="7" opacity=".7"/>`, c: [350, 113] },
-      win2: { d: `<path d="M442 84 L552 84 Q582 84 600 108 L622 142 L442 142 Z" fill="#CFE8F7" ${L}/><path d="M470 128 L505 92" stroke="#fff" stroke-width="7" opacity=".7"/>`, c: [530, 113] },
-      door: { d: `<path d="M300 150 H562 Q570 150 570 158 V232 Q570 240 562 240 H300 Q292 240 292 232 V158 Q292 150 300 150 Z" fill="${color}" ${L}/><path d="M432 152 V238" stroke="#2D3142" stroke-width="4"/><rect x="390" y="168" width="30" height="8" rx="4" fill="#9AA3AF"/><rect x="520" y="168" width="30" height="8" rx="4" fill="#9AA3AF"/>`, c: [431, 195] },
+      doorF: { d: `<path d="M268 142 L312 94 Q322 84 342 84 L432 84 L432 240 H300 Q292 240 292 232 V150 Z" fill="${color}" ${L}/>
+        <path d="M282 140 L316 100 Q324 94 340 94 L420 94 L420 140 Z" fill="#CFE8F7" stroke="#2D3142" stroke-width="4"/><path d="M310 130 L344 98" stroke="#fff" stroke-width="7" opacity=".7"/>
+        <rect x="392" y="168" width="30" height="8" rx="4" fill="#9AA3AF"/>`, c: [360, 162] },
+      doorR: { d: `<path d="M432 84 L552 84 Q582 84 600 108 L622 142 L570 150 V232 Q570 240 562 240 H432 Z" fill="${color}" ${L}/>
+        <path d="M444 94 L550 94 Q574 94 590 114 L606 140 L444 140 Z" fill="#CFE8F7" stroke="#2D3142" stroke-width="4"/><path d="M468 130 L502 98" stroke="#fff" stroke-width="7" opacity=".7"/>
+        <rect x="530" y="168" width="30" height="8" rx="4" fill="#9AA3AF"/>`, c: [520, 162] },
       mirror: { d: `<path d="M268 138 L238 130 Q228 130 228 140 L228 150 Q228 158 238 158 L268 156 Z" fill="${color}" ${L}/><path d="M236 136 L236 152" stroke="#CFE8F7" stroke-width="6"/>`, c: [248, 144] },
       head: { d: `<ellipse cx="92" cy="182" rx="22" ry="12" fill="#FFE27A" ${L}/><ellipse cx="86" cy="179" rx="8" ry="4" fill="#fff"/>`, c: [92, 182] },
       tail: { d: `<rect x="728" y="162" width="24" height="34" rx="6" fill="#E5484D" ${L}/><rect x="733" y="167" width="8" height="12" rx="3" fill="#FFB3B6"/>`, c: [740, 179] },
@@ -727,12 +730,12 @@
       wr: { d: `<g transform="translate(610 252) scale(1.45)">${WHEEL}</g>`, c: [610, 252] },
     };
     // أماكن البداية تحت، بعيد عن السيارة
-    const START = { door: [190, 660], win1: [450, 660], win2: [690, 660], hood: [940, 650],
-      fbump: [120, 800], rbump: [300, 810], grille: [470, 800], head: [600, 800], tail: [730, 800], mirror: [860, 800], wf: [1070, 790], wr: [1100, 590] };
-    const order = ["door", "hood", "win1", "win2", "fbump", "rbump", "grille", "mirror", "head", "tail", "wf", "wr"];
+    const START = { doorF: [180, 680], doorR: [440, 680], hood: [730, 660], wf: [1000, 680],
+      fbump: [130, 830], rbump: [330, 835], grille: [500, 825], head: [630, 825], tail: [760, 825], mirror: [890, 825], wr: [1080, 830] };
+    const order = ["doorF", "doorR", "hood", "fbump", "rbump", "grille", "mirror", "head", "tail", "wf", "wr"];
     const ghost = g(`<path d="${BODY}"/>${order.map((k) => D[k].d.replace(/fill="[^"]*"/g, "").replace(/stroke="[^"]*"/g, "")).join("")}`);
     const TINY = ["grille", "mirror", "head", "tail"];
-    const parts = order.map((k) => ({ svg: g(D[k].d), c: P(...D[k].c), s: START[k], hit: k.startsWith("w") ? 90 : 70, k: TINY.includes(k) ? 1.6 : k.startsWith("w") ? 1 : 0.75 }));
+    const parts = order.map((k) => ({ svg: g(D[k].d), c: P(...D[k].c), s: START[k], hit: k.startsWith("w") ? 90 : 70, k: TINY.includes(k) ? 1.5 : k.startsWith("w") ? 0.9 : 0.85 }));
     // الجسم الأساسي بلون الآية ثابت في مكانه
     const all = assemble(svg, ghost, parts, finish);
     all.insertAdjacentHTML("beforebegin", `<g class="pz-body">${g(`<path d="${BODY}" fill="${color}" ${L}/><path d="M70 205 H740" stroke="#2D3142" stroke-width="3" opacity=".35"/>`)}</g>`);
@@ -769,25 +772,24 @@
     const svg = boards.houses.querySelector("svg");
     const wall = shuffle(["#EBD3AA", "#F2E3C6", "#E9C99B", "#F4EDE1"])[0];
     const L = 'stroke="#2D3142" stroke-width="6" stroke-linejoin="round"';
-    const win = (x, y) => `<rect x="${x}" y="${y}" width="64" height="70" rx="6" fill="#CFE8F7" ${L}/><path d="M${x + 32} ${y} V${y + 70} M${x} ${y + 35} H${x + 64}" stroke="#2D3142" stroke-width="4"/>
-      <path d="M${x - 6} ${y - 6} H${x + 70}" stroke="#8A6A45" stroke-width="8" stroke-linecap="round"/>`;
+    const win = (x, y) => `<rect x="${x}" y="${y}" width="84" height="88" rx="8" fill="#CFE8F7" ${L}/><path d="M${x + 42} ${y} V${y + 88} M${x} ${y + 44} H${x + 84}" stroke="#2D3142" stroke-width="5"/>
+      <path d="M${x + 12} ${y + 34} L${x + 30} ${y + 12}" stroke="#fff" stroke-width="6" opacity=".8"/><path d="M${x - 8} ${y - 8} H${x + 92}" stroke="#8A6A45" stroke-width="10" stroke-linecap="round"/>`;
     const D = {
       ground: { d: `<rect x="350" y="300" width="500" height="200" fill="${wall}" ${L}/>${[...Array(7)].map((_, i) => `<path d="M${380 + i * 70} 320 l10 -0 l-5 -10 Z" fill="#8A6A45"/>`).join("")}`, c: [600, 400] },
       upper: { d: `<rect x="420" y="170" width="360" height="130" fill="${wall}" ${L}/>`, c: [600, 235] },
-      par1: { d: `<path d="${najdi(410, 790, 170)}" fill="${wall}" ${L}/>`, c: [600, 170] },
-      par2: { d: `<path d="${najdi(340, 420, 300)}" fill="${wall}" ${L}/><path d="${najdi(780, 860, 300)}" fill="${wall}" ${L}/>`, c: [600, 300], hit: 90 },
-      door: { d: `<path d="M565 500 V420 Q565 390 600 390 Q635 390 635 420 V500 Z" fill="#A0632E" ${L}/><path d="M600 392 V500" stroke="#2D3142" stroke-width="4"/>${[415, 445, 475].map((y) => `<path d="M572 ${y} H628" stroke="#7A4A22" stroke-width="3"/>`).join("")}<circle cx="590" cy="455" r="4" fill="#F5C518"/><circle cx="610" cy="455" r="4" fill="#F5C518"/>`, c: [600, 445] },
-      w1: { d: win(400, 360), c: [432, 395] },
-      w2: { d: win(736, 360), c: [768, 395] },
-      w3: { d: win(460, 200), c: [492, 235] },
-      w4: { d: win(676, 200), c: [708, 235] },
+      par: { d: `<path d="${najdi(410, 790, 170)}" fill="${wall}" ${L}/><path d="${najdi(340, 420, 300)}" fill="${wall}" ${L}/><path d="${najdi(780, 860, 300)}" fill="${wall}" ${L}/>`, c: [600, 220], hit: 110 },
+      door: { d: `<path d="M550 500 V410 Q550 370 600 370 Q650 370 650 410 V500 Z" fill="#A0632E" ${L}/><path d="M600 372 V500" stroke="#2D3142" stroke-width="5"/>${[405, 440, 475].map((y) => `<path d="M558 ${y} H642" stroke="#7A4A22" stroke-width="4"/>`).join("")}<circle cx="588" cy="450" r="5" fill="#F5C518"/><circle cx="612" cy="450" r="5" fill="#F5C518"/>`, c: [600, 435], hit: 90 },
+      w1: { d: win(385, 350), c: [427, 394] },
+      w2: { d: win(731, 350), c: [773, 394] },
+      w3: { d: win(448, 190), c: [490, 234] },
+      w4: { d: win(668, 190), c: [710, 234] },
       palm: { d: palm(960, 250, 500, 1), c: [960, 330], hit: 100 },
     };
-    const START = { ground: [230, 710], upper: [600, 700], par1: [960, 640], par2: [600, 580], door: [880, 780], w1: [1080, 730], w2: [420, 820], w3: [660, 820], w4: [1090, 830], palm: [110, 300] };
-    const order = ["ground", "upper", "par1", "par2", "palm", "door", "w1", "w2", "w3", "w4"];
-    const DY = 45, sh = (x) => `<g transform="translate(0 ${DY})">${x}</g>`;
+    const START = { ground: [200, 735], upper: [560, 730], par: [940, 715], door: [1125, 800], w1: [360, 845], w2: [770, 850], w3: [890, 850], w4: [1010, 850], palm: [95, 380] };
+    const order = ["ground", "upper", "par", "palm", "door", "w1", "w2", "w3", "w4"];
+    const K = 1.15, sh = (x) => `<g transform="translate(600 625) scale(${K}) translate(-600 -500)">${x}</g>`;
     const ghost = sh(order.filter((k) => k !== "palm").map((k) => D[k].d.replace(/fill="[^"]*"/g, "").replace(/stroke="[^"]*"/g, "")).join(""));
-    const parts = order.map((k) => ({ svg: sh(D[k].d), c: [D[k].c[0], D[k].c[1] + DY], s: START[k], hit: D[k].hit || 80, k: ["ground", "upper", "par1", "par2"].includes(k) ? 0.7 : 1 }));
+    const parts = order.map((k) => ({ svg: sh(D[k].d), c: [600 + (D[k].c[0] - 600) * K, 625 + (D[k].c[1] - 500) * K], s: START[k], hit: D[k].hit || 80, k: ["ground", "upper", "par"].includes(k) ? 0.6 : k === "palm" ? 0.8 : 1 }));
     const all = assemble(svg, ghost, parts, async () => {
       all.animate([{ transform: "scale(1)" }, { transform: "scale(1.03)" }, { transform: "scale(1)" }], { duration: 700, transformOrigin: "600px 400px" });
       balloonsIn(boards.houses);
